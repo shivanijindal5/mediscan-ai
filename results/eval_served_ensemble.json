@@ -1,0 +1,183 @@
+{
+  "notice": "IMPORTANT NOTICE: The served TorchXRayVision DenseNet-121 (densenet121-res224-nih) and ResNet-50 (resnet50-res512-all) models were trained on NIH ChestX-ray14 data. Therefore, this evaluation on the NIH ChestX-ray14 held-out test split is NOT a true unseen-data test.",
+  "models": {
+    "densenet121": {
+      "loaded": true,
+      "type": "clinical_pretrained",
+      "dataset": "NIH ChestX-ray14",
+      "resolution": 224,
+      "active_weight": 0.6
+    },
+    "resnet50": {
+      "loaded": true,
+      "type": "clinical_pretrained",
+      "dataset": "Multi-dataset (PC, NIH, RSNA, SIIM, Vin)",
+      "resolution": 512,
+      "active_weight": 0.4
+    },
+    "efficientnet": {
+      "loaded": false,
+      "type": "disabled_untrained",
+      "active_weight": 0.0,
+      "notice": "Excluded from ensemble: No verified ChestX-ray14 trained weights exist."
+    }
+  },
+  "ensemble_weights": {
+    "densenet121": 0.6,
+    "resnet50": 0.4,
+    "efficientnet": 0.0
+  },
+  "evaluated_classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Effusion",
+    "Infiltration",
+    "Mass",
+    "Nodule",
+    "Pneumonia",
+    "Pneumothorax",
+    "Consolidation",
+    "Edema",
+    "Emphysema",
+    "Fibrosis",
+    "Pleural_Thickening",
+    "Hernia"
+  ],
+  "raw_csv_rows": 112120,
+  "existing_rows": 94392,
+  "test_samples": 14118,
+  "threshold": 0.5,
+  "per_class": {
+    "Atelectasis": {
+      "pos_count": 1533,
+      "neg_count": 12585,
+      "auc": 0.7727695894920412,
+      "ap": 0.31260042720696973,
+      "precision": 0.5555555555555556,
+      "recall": 0.09458577951728636,
+      "f1": 0.1616499442586399
+    },
+    "Cardiomegaly": {
+      "pos_count": 381,
+      "neg_count": 13737,
+      "auc": 0.8570189099806508,
+      "ap": 0.23245349562547515,
+      "precision": 0.45384615384615384,
+      "recall": 0.15485564304461943,
+      "f1": 0.2309197651663405
+    },
+    "Effusion": {
+      "pos_count": 1770,
+      "neg_count": 12348,
+      "auc": 0.8528263457656402,
+      "ap": 0.48883017656278893,
+      "precision": 0.5124919923126201,
+      "recall": 0.4519774011299435,
+      "f1": 0.48033623536475534
+    },
+    "Infiltration": {
+      "pos_count": 2428,
+      "neg_count": 11690,
+      "auc": 0.6877814505138934,
+      "ap": 0.30381086546172165,
+      "precision": 0.38426763110307416,
+      "recall": 0.17504118616144976,
+      "f1": 0.24052065647990944
+    },
+    "Mass": {
+      "pos_count": 810,
+      "neg_count": 13308,
+      "auc": 0.8014907027055109,
+      "ap": 0.2874434483802032,
+      "precision": 0.48880597014925375,
+      "recall": 0.1617283950617284,
+      "f1": 0.24304267161410018
+    },
+    "Nodule": {
+      "pos_count": 841,
+      "neg_count": 13277,
+      "auc": 0.7062027016582635,
+      "ap": 0.203089535897341,
+      "precision": 0.4740740740740741,
+      "recall": 0.07609988109393578,
+      "f1": 0.13114754098360656
+    },
+    "Pneumonia": {
+      "pos_count": 162,
+      "neg_count": 13956,
+      "auc": 0.7525534395578344,
+      "ap": 0.036069309912972115,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "Pneumothorax": {
+      "pos_count": 506,
+      "neg_count": 13612,
+      "auc": 0.7523849858123326,
+      "ap": 0.11379132113466107,
+      "precision": 0.1,
+      "recall": 0.001976284584980237,
+      "f1": 0.003875968992248062
+    },
+    "Consolidation": {
+      "pos_count": 653,
+      "neg_count": 13465,
+      "auc": 0.7979564169826031,
+      "ap": 0.15652955021629578,
+      "precision": 0.3333333333333333,
+      "recall": 0.0015313935681470138,
+      "f1": 0.003048780487804878
+    },
+    "Edema": {
+      "pos_count": 353,
+      "neg_count": 13765,
+      "auc": 0.8531385282498928,
+      "ap": 0.15711889632749845,
+      "precision": 0.1111111111111111,
+      "recall": 0.0028328611898017,
+      "f1": 0.0055248618784530384
+    },
+    "Emphysema": {
+      "pos_count": 285,
+      "neg_count": 13833,
+      "auc": 0.744389021422203,
+      "ap": 0.19773623420164438,
+      "precision": 0.7169811320754716,
+      "recall": 0.13333333333333333,
+      "f1": 0.22485207100591717
+    },
+    "Fibrosis": {
+      "pos_count": 204,
+      "neg_count": 13914,
+      "auc": 0.7862723607482377,
+      "ap": 0.08103505654257015,
+      "precision": 0.2962962962962963,
+      "recall": 0.0392156862745098,
+      "f1": 0.06926406926406926
+    },
+    "Pleural_Thickening": {
+      "pos_count": 446,
+      "neg_count": 13672,
+      "auc": 0.7814835302159236,
+      "ap": 0.13399811654192648,
+      "precision": 0.3076923076923077,
+      "recall": 0.008968609865470852,
+      "f1": 0.017429193899782137
+    },
+    "Hernia": {
+      "pos_count": 19,
+      "neg_count": 14099,
+      "auc": 0.7645857675609693,
+      "ap": 0.19458144769637686,
+      "precision": 0.5,
+      "recall": 0.05263157894736842,
+      "f1": 0.09523809523809523
+    }
+  },
+  "mean_auc": 0.7793466964761427,
+  "mean_ap": 0.2070777058363175,
+  "macro_f1": 0.13620356104526585,
+  "micro_f1": 0.24021186743969652,
+  "elapsed_sec": 476.45
+}

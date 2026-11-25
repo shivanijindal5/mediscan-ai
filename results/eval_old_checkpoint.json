@@ -1,0 +1,171 @@
+{
+  "checkpoint": "models/mediscan_densenet121.pth",
+  "checkpoint_classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Consolidation",
+    "Edema",
+    "Effusion",
+    "Emphysema",
+    "Fibrosis",
+    "Hernia",
+    "Infiltration",
+    "Mass",
+    "Nodule",
+    "Pleural_Thickening",
+    "Pneumonia",
+    "Pneumothorax"
+  ],
+  "evaluated_classes": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Effusion",
+    "Infiltration",
+    "Mass",
+    "Nodule",
+    "Pneumonia",
+    "Pneumothorax",
+    "Consolidation",
+    "Edema",
+    "Emphysema",
+    "Fibrosis",
+    "Pleural_Thickening",
+    "Hernia"
+  ],
+  "raw_csv_rows": 112120,
+  "existing_rows": 94392,
+  "test_samples": 14118,
+  "threshold": 0.5,
+  "per_class": {
+    "Atelectasis": {
+      "pos_count": 1533,
+      "neg_count": 12585,
+      "auc": 0.5214813501717349,
+      "ap": 0.11654386080222365,
+      "precision": 0.1214574898785425,
+      "recall": 0.05870841487279843,
+      "f1": 0.079155672823219
+    },
+    "Cardiomegaly": {
+      "pos_count": 381,
+      "neg_count": 13737,
+      "auc": 0.509355636070715,
+      "ap": 0.02945278926765748,
+      "precision": 0.029880478087649404,
+      "recall": 0.03937007874015748,
+      "f1": 0.03397508493771234
+    },
+    "Effusion": {
+      "pos_count": 1770,
+      "neg_count": 12348,
+      "auc": 0.46733522572332675,
+      "ap": 0.11651472807303673,
+      "precision": 0.10738255033557047,
+      "recall": 0.02711864406779661,
+      "f1": 0.04330175913396482
+    },
+    "Infiltration": {
+      "pos_count": 2428,
+      "neg_count": 11690,
+      "auc": 0.5119876392190906,
+      "ap": 0.18068840554032795,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "Mass": {
+      "pos_count": 810,
+      "neg_count": 13308,
+      "auc": 0.4598751516770753,
+      "ap": 0.05109222021290681,
+      "precision": 0.0533757124068391,
+      "recall": 0.6012345679012345,
+      "f1": 0.09804711093215221
+    },
+    "Nodule": {
+      "pos_count": 841,
+      "neg_count": 13277,
+      "auc": 0.4996574409161705,
+      "ap": 0.058448446259064674,
+      "precision": 0.06030534351145038,
+      "recall": 0.375743162901308,
+      "f1": 0.1039302746258839
+    },
+    "Pneumonia": {
+      "pos_count": 162,
+      "neg_count": 13956,
+      "auc": 0.4794678778807469,
+      "ap": 0.012640514285041609,
+      "precision": 0.010489846982966029,
+      "recall": 0.6728395061728395,
+      "f1": 0.020657632900596988
+    },
+    "Pneumothorax": {
+      "pos_count": 506,
+      "neg_count": 13612,
+      "auc": 0.48832530062407153,
+      "ap": 0.036391733193086036,
+      "precision": 0.06060606060606061,
+      "recall": 0.003952569169960474,
+      "f1": 0.0074211502782931356
+    },
+    "Consolidation": {
+      "pos_count": 653,
+      "neg_count": 13465,
+      "auc": 0.5815296762237074,
+      "ap": 0.061105254861648986,
+      "precision": 0.08256880733944955,
+      "recall": 0.013782542113323124,
+      "f1": 0.023622047244094488
+    },
+    "Edema": {
+      "pos_count": 353,
+      "neg_count": 13765,
+      "auc": 0.575281665430141,
+      "ap": 0.02983555338215445,
+      "precision": 0.023429179978700747,
+      "recall": 0.06232294617563739,
+      "f1": 0.034055727554179564
+    },
+    "Emphysema": {
+      "pos_count": 285,
+      "neg_count": 13833,
+      "auc": 0.5711914427868268,
+      "ap": 0.024656249985351767,
+      "precision": 0.026484018264840183,
+      "recall": 0.10175438596491228,
+      "f1": 0.042028985507246375
+    },
+    "Fibrosis": {
+      "pos_count": 204,
+      "neg_count": 13914,
+      "auc": 0.5110915934578517,
+      "ap": 0.014695209163859566,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "Pleural_Thickening": {
+      "pos_count": 446,
+      "neg_count": 13672,
+      "auc": 0.4860579673162655,
+      "ap": 0.03160109741572527,
+      "precision": 0.032467532467532464,
+      "recall": 0.1905829596412556,
+      "f1": 0.05548302872062663
+    },
+    "Hernia": {
+      "pos_count": 19,
+      "neg_count": 14099,
+      "auc": 0.4385044105405012,
+      "ap": 0.0012097014952824436,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  },
+  "mean_auc": 0.5072244555741589,
+  "mean_ap": 0.05463398313838339,
+  "macro_f1": 0.03869131961842639,
+  "micro_f1": 0.0581294964028777
+}

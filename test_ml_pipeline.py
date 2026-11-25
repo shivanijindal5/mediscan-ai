@@ -42,7 +42,8 @@ def main():
     print('Dataset created with 20 samples.')
 
     print('=== 2. RUNNING SANITY TRAINING RUN (1 EPOCH) ===')
-    checkpoint_path = train(csv_path, os.path.join(test_data_dir, 'images'), output_dir='models', epochs=1, batch_size=4)
+    temp_models_dir = os.path.join(test_data_dir, 'models')
+    checkpoint_path = train(csv_path, os.path.join(test_data_dir, 'images'), output_dir=temp_models_dir, epochs=1, batch_size=4)
     assert os.path.exists(checkpoint_path), 'Model checkpoint not saved!'
     print(f'Saved checkpoint at {checkpoint_path}')
 

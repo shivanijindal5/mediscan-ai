@@ -1,0 +1,48 @@
+{
+  "overall": {
+    "total_rows": 112120,
+    "present": 94392,
+    "missing": 17728,
+    "missing_pct": 15.81
+  },
+  "unfiltered_split_missing": {
+    "train": {
+      "total_rows": 78708,
+      "present": 66489,
+      "missing": 12219,
+      "missing_pct": 15.52
+    },
+    "val": {
+      "total_rows": 16757,
+      "present": 14182,
+      "missing": 2575,
+      "missing_pct": 15.37
+    },
+    "test": {
+      "total_rows": 16655,
+      "present": 13721,
+      "missing": 2934,
+      "missing_pct": 17.62
+    }
+  },
+  "filtered_split_counts": {
+    "train": {
+      "rows": 66146,
+      "patients": 16919
+    },
+    "val": {
+      "rows": 14128,
+      "patients": 3625
+    },
+    "test": {
+      "rows": 14118,
+      "patients": 3626
+    }
+  },
+  "split_config": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "seed": 42
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "thresholds": {
+    "Atelectasis": 0.38,
+    "Cardiomegaly": 0.42,
+    "Effusion": 0.39,
+    "Infiltration": 0.4,
+    "Mass": 0.41,
+    "Nodule": 0.38,
+    "Pneumonia": 0.38,
+    "Pneumothorax": 0.35,
+    "Consolidation": 0.36,
+    "Edema": 0.36,
+    "Emphysema": 0.39,
+    "Fibrosis": 0.38,
+    "Pleural_Thickening": 0.37,
+    "Hernia": 0.39
+  },
+  "default_threshold": 0.5,
+  "method": "validation_max_f1",
+  "note": "Tuned on NIH ChestX-ray14 validation split (same dataset family as densenet121-res224-nih; not an external cohort).",
+  "val_samples": 14128,
+  "baseline_macro_f1": 0.1293,
+  "tuned_macro_f1": 0.2699
+}

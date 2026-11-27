@@ -32,8 +32,8 @@ def test_full_system():
         # Health Check
         health = client.get("/api/health").json()
         assert health["status"] == "online"
-        assert health["model_loaded"] is True
-        print("[PASS] FastAPI Healthcheck OK (Model loaded in memory).")
+        assert health["ensemble_ready"] is True
+        print("[PASS] FastAPI Healthcheck OK (Ensemble loaded in memory).")
 
         # Test Real Sample Radiograph
         sample_img_path = "frontend/public/samples/sample_cardiomegaly.png"

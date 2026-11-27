@@ -1,6 +1,13 @@
 ﻿# MediScan AI — Intelligent Multi-Disease Detection from Medical Imaging
 
-A full-stack deep-learning medical imaging application for multi-label chest radiograph (X-ray) analysis. Built from scratch with **PyTorch (DenseNet-121)**, **FastAPI**, and **React + Vite**, featuring real-time class activation mapping (**Grad-CAM**) for visual explainability.
+A full-stack deep-learning medical imaging application for multi-label chest radiograph (X-ray) analysis. The served backend uses **pretrained TorchXRayVision models** (`densenet121-res224-nih` and `resnet50-res512-all`) combined in a weighted ensemble with **Grad-CAM** visual explainability, wrapped in a custom **FastAPI** and **React + Vite** application.
+
+> **Disclaimer:** For educational and research demonstration purposes only. Not certified for medical diagnosis or clinical decision making.
+
+### What Is Pretrained vs. Original Work
+- **Pretrained Models (Third-Party Weights):** The served `/api/predict` endpoint runs TorchXRayVision `densenet121-res224-nih` (60% weight, trained on NIH ChestX-ray14) and `resnet50-res512-all` (40% weight, trained on multi-center CXR datasets), plus `ResNetAE(weights="101-elastic")` for optional out-of-distribution (OOD) detection.
+- **Original Engineering Work:** FastAPI inference & input-quality service (`backend/`), React + Vite clinical UI (`frontend/`), multi-scale ensemble & pathology mapping (`ml/ensemble.py`), Grad-CAM heatmap overlay (`ml/gradcam.py`), patient-disjoint dataset filtering/splitting (`ml/dataset.py`), strict checkpoint & evaluation scripts (`ml/model.py`, `ml/evaluate.py`, `ml/evaluate_app.py`, `ml/tune_thresholds.py`), and the custom training pipeline (`ml/train.py`).
+- **Input-Quality Limitations:** Pre-inference checks validate grayscale consistency, minimum resolution, aspect ratio, intensity contrast, and autoencoder reconstruction MSE. **Simple heuristics cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices.**
 
 ---
 

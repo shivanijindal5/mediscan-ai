@@ -1,0 +1,132 @@
+{
+  "chest_xray": {
+    "sample_cardiomegaly.png": {
+      "accepted": true,
+      "quality_status": "ok",
+      "reasons": [],
+      "warnings": [
+        "Low confidence: all pathology scores are weak (highest: Infiltration at 35.5%)."
+      ],
+      "ae_mse": 6602.8,
+      "top_label": "No findings (all probabilities weak / low confidence)",
+      "top_pct": 35.5,
+      "has_findings": false,
+      "low_confidence": true,
+      "threshold_type": "validation_f1_tuned_per_class"
+    },
+    "sample_effusion.png": {
+      "accepted": true,
+      "quality_status": "ok",
+      "reasons": [],
+      "warnings": [
+        "Low confidence: all pathology scores are weak (highest: Infiltration at 35.1%)."
+      ],
+      "ae_mse": 6655.3,
+      "top_label": "No findings (all probabilities weak / low confidence)",
+      "top_pct": 35.1,
+      "has_findings": false,
+      "low_confidence": true,
+      "threshold_type": "validation_f1_tuned_per_class"
+    },
+    "sample_nodule.png": {
+      "accepted": true,
+      "quality_status": "ok",
+      "reasons": [],
+      "warnings": [
+        "Low confidence: all pathology scores are weak (highest: Infiltration at 35.3%)."
+      ],
+      "ae_mse": 7891.3,
+      "top_label": "No findings (all probabilities weak / low confidence)",
+      "top_pct": 35.3,
+      "has_findings": false,
+      "low_confidence": true,
+      "threshold_type": "validation_f1_tuned_per_class"
+    }
+  },
+  "non_chest": {
+    "all_black.png": {
+      "accepted": false,
+      "quality_status": "rejected",
+      "reasons": [
+        "Image lacks contrast / appears flat or blank (intensity std 0.0 < 12.0)."
+      ],
+      "warnings": [
+        "Image lacks contrast / appears flat or blank (intensity std 0.0 < 12.0)."
+      ],
+      "ae_mse": 287.0,
+      "top_label": "Input rejected (low quality / non-chest image)",
+      "top_pct": 0.0,
+      "has_findings": false,
+      "low_confidence": false,
+      "threshold_type": "not_applied_input_rejected"
+    },
+    "color_landscape.jpg": {
+      "accepted": false,
+      "quality_status": "rejected",
+      "reasons": [
+        "Image is not grayscale (mean channel difference 97.9 > 10.0)."
+      ],
+      "warnings": [
+        "Image is not grayscale (mean channel difference 97.9 > 10.0)."
+      ],
+      "ae_mse": 8355.9,
+      "top_label": "Input rejected (low quality / non-chest image)",
+      "top_pct": 0.0,
+      "has_findings": false,
+      "low_confidence": false,
+      "threshold_type": "not_applied_input_rejected"
+    },
+    "hero_graphic.png": {
+      "accepted": false,
+      "quality_status": "rejected",
+      "reasons": [
+        "Out-of-distribution image detected by chest X-ray autoencoder (MSE 28884 > 18000)."
+      ],
+      "warnings": [
+        "Out-of-distribution image detected by chest X-ray autoencoder (MSE 28884 > 18000)."
+      ],
+      "ae_mse": 28884.4,
+      "top_label": "Input rejected (low quality / non-chest image)",
+      "top_pct": 0.0,
+      "has_findings": false,
+      "low_confidence": false,
+      "threshold_type": "not_applied_input_rejected"
+    },
+    "random_noise.png": {
+      "accepted": false,
+      "quality_status": "rejected",
+      "reasons": [
+        "Image is not grayscale (mean channel difference 85.4 > 10.0).",
+        "Out-of-distribution image detected by chest X-ray autoencoder (MSE 117677 > 18000)."
+      ],
+      "warnings": [
+        "Image is not grayscale (mean channel difference 85.4 > 10.0).",
+        "Out-of-distribution image detected by chest X-ray autoencoder (MSE 117677 > 18000)."
+      ],
+      "ae_mse": 117677.0,
+      "top_label": "Input rejected (low quality / non-chest image)",
+      "top_pct": 0.0,
+      "has_findings": false,
+      "low_confidence": false,
+      "threshold_type": "not_applied_input_rejected"
+    },
+    "tiny_icon.png": {
+      "accepted": false,
+      "quality_status": "rejected",
+      "reasons": [
+        "Image resolution (32x32) is too small (minimum 128px).",
+        "Image lacks contrast / appears flat or blank (intensity std 0.0 < 12.0)."
+      ],
+      "warnings": [
+        "Image resolution (32x32) is too small (minimum 128px).",
+        "Image lacks contrast / appears flat or blank (intensity std 0.0 < 12.0)."
+      ],
+      "ae_mse": 13799.1,
+      "top_label": "Input rejected (low quality / non-chest image)",
+      "top_pct": 0.0,
+      "has_findings": false,
+      "low_confidence": false,
+      "threshold_type": "not_applied_input_rejected"
+    }
+  }
+}

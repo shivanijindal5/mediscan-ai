@@ -4,13 +4,25 @@ import { AlertTriangle, CheckCircle, Sliders, Filter, Clock, BarChart3, ChevronD
 export default function ResultsView({ result, threshold, onThresholdChange }) {
   const [showAll, setShowAll] = useState(false);
   const [showBreakdown, setShowBreakdown] = useState(false);
-  const { top_prediction, predictions, inference_time_ms, has_findings } = result;
+  const {
+    top_prediction,
+    predictions = [],
+    inference_time_ms,
+    has_findings,
+    low_confidence,
+    input_quality,
+    warnings = [],
+    model_info,
+    threshold_type,
+    per_class_thresholds_active,
+  } = result;
 
+  const isRejected = input_quality && input_quality.accepted === false;
   const filteredPredictions = showAll
     ? predictions
-    : predictions.filter((p) => p.confidence >= threshold);
+    : predictions.filter((p) => (per_class_thresholds_active ? p.is_detected : p.confidence >= threshold));
 
-  const isNormalScan = top_prediction.raw_label === 'No_Finding' || !has_findings;
+  const isNormalScan = isRejected || top_prediction.raw_label === 'No_Finding' || !has_findings;
 
   const getRiskColor = (risk) => {
     switch (risk) {
@@ -31,6 +43,36 @@ export default function ResultsView({ result, threshold, onThresholdChange }) {
 
   return (
     <div className="space-y-6">
+      {/* Input Quality / Warning Banner */}
+      {isRejected && (
+        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs space-y-1.5">
+          <div className="font-bold flex items-center gap-2 text-rose-400 text-sm">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            Input Rejected — Not a Valid Chest Radiograph
+          </div>
+          <ul className="list-disc pl-5 space-y-0.5 text-rose-200/90">
+            {(input_quality?.reasons || []).map((r, i) => (
+              <li key={i}>{r}</li>
+            ))}
+          </ul>
+          <p className="text-[11px] text-rose-300/70 pt-1">{input_quality?.limitations}</p>
+        </div>
+      )}
+
+      {!isRejected && warnings.length > 0 && (
+        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs space-y-1">
+          <div className="font-semibold flex items-center gap-2 text-amber-400">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            {low_confidence ? 'Low-Confidence / Weak Predictions' : 'Input Quality Warning'}
+          </div>
+          <ul className="list-disc pl-5 space-y-0.5">
+            {warnings.map((w, i) => (
+              <li key={i}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Top Finding / Normal Card */}
       <div className={`p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border shadow-xl ${
         isNormalScan ? 'border-emerald-500/30' : 'border-slate-800'
@@ -109,23 +151,34 @@ export default function ResultsView({ result, threshold, onThresholdChange }) {
           </div>
         </div>
 
-        {/* Ensemble Weight Indicator */}
-        <div className="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between text-[11px] text-slate-500">
-          <span className="flex items-center gap-1">
-            <Layers className="w-3.5 h-3.5 text-cyan-400" />
-            Active Ensemble: 60% DenseNet-121 (NIH) + 40% ResNet-50 (Clinical) | EfficientNet-B0: Disabled
-          </span>
-          <button
-            onClick={() => setShowBreakdown(!showBreakdown)}
-            className="text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
-          >
-            {showBreakdown ? 'Hide Model Breakdown' : 'View Constituent Model Breakdown'}
-            {showBreakdown ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-          </button>
+        {/* Ensemble Weight Indicator & Model Info */}
+        <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-1.5 text-[11px] text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-1">
+              <Layers className="w-3.5 h-3.5 text-cyan-400" />
+              {model_info?.ensemble || 'Active Ensemble: 60% DenseNet-121 (NIH) + 40% ResNet-50 (Clinical) | EfficientNet-B0: Disabled'}
+            </span>
+            {!isRejected && (
+              <button
+                onClick={() => setShowBreakdown(!showBreakdown)}
+                className="text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
+              >
+                {showBreakdown ? 'Hide Model Breakdown' : 'View Constituent Model Breakdown'}
+                {showBreakdown ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              </button>
+            )}
+          </div>
+          {model_info && (
+            <div className="text-[10px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+              <span>{model_info.training_data}</span>
+              <span className="font-mono text-slate-400">Threshold mode: {threshold_type}</span>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Disease Probabilities Breakdown */}
+      {!isRejected && (
       <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-white flex items-center gap-2">
@@ -180,6 +233,7 @@ export default function ResultsView({ result, threshold, onThresholdChange }) {
           })}
         </div>
       </div>
+      )}
 
       {/* Prominent Educational Notice */}
       <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-400 justify-center">

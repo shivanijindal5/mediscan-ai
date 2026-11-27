@@ -17,6 +17,7 @@ export default function App() {
   const [isLoadingExplain, setIsLoadingExplain] = useState(false);
   const [analysisResult, setAnalysisResult] = useState(null);
   const [threshold, setThreshold] = useState(0.50);
+  const [useThresholdOverride, setUseThresholdOverride] = useState(false);
   const [isOnline, setIsOnline] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -72,7 +73,10 @@ export default function App() {
     formData.append('file', selectedFile);
 
     try {
-      const resp = await fetch(`${API_BASE}/predict?threshold=${threshold}`, {
+      const url = useThresholdOverride
+        ? `${API_BASE}/predict?threshold=${threshold}`
+        : `${API_BASE}/predict`;
+      const resp = await fetch(url, {
         method: 'POST',
         body: formData,
       });
@@ -223,18 +227,23 @@ export default function App() {
             <ResultsView
               result={analysisResult}
               threshold={threshold}
-              onThresholdChange={setThreshold}
+              onThresholdChange={(val) => {
+                setThreshold(val);
+                setUseThresholdOverride(true);
+              }}
             />
 
-            <GradCamViewer
-              originalUrl={previewUrl}
-              gradcamUrl={analysisResult.gradcam_image}
-              explainedFinding={analysisResult.explained_finding || analysisResult.top_prediction.label}
-              allFindings={analysisResult.predictions}
-              onExplainDisease={handleExplainDisease}
-              isLoadingExplain={isLoadingExplain}
-              gradcamModel={analysisResult.gradcam_model}
-            />
+            {analysisResult.input_quality?.accepted !== false && (
+              <GradCamViewer
+                originalUrl={previewUrl}
+                gradcamUrl={analysisResult.gradcam_image}
+                explainedFinding={analysisResult.explained_finding || analysisResult.top_prediction.label}
+                allFindings={analysisResult.predictions}
+                onExplainDisease={handleExplainDisease}
+                isLoadingExplain={isLoadingExplain}
+                gradcamModel={analysisResult.gradcam_model}
+              />
+            )}
           </div>
         )}
       </main>

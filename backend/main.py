@@ -1,6 +1,7 @@
 import os
 import sys
 from contextlib import asynccontextmanager
+from typing import Optional
 from fastapi import FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -59,8 +60,8 @@ def health_check():
 @app.post("/api/predict")
 def predict_image(
     file: UploadFile = File(...),
-    threshold: float = Query(0.50, ge=0.01, le=0.99),
-    target_class: str = Query(None)
+    threshold: Optional[float] = Query(None, ge=0.01, le=0.99),
+    target_class: Optional[str] = Query(None)
 ):
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Uploaded file must be a valid image (PNG/JPEG).")

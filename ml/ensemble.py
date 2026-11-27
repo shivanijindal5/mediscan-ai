@@ -27,6 +27,7 @@ class ModelEnsemble:
         self.models = {}
         self.status = {}
         self.transforms = {}
+        self.last_missing_notes = []
         self._initialize_models()
 
     def _initialize_models(self):
@@ -147,34 +148,45 @@ class ModelEnsemble:
             individual_probs[arch] = np.zeros(len(self.classes), dtype=np.float32)
 
         ensemble_probs = np.zeros(len(self.classes), dtype=np.float32)
-        total_weight = self.weights["densenet121"] + self.weights["resnet50"]
+        self.last_missing_notes = []
 
         for idx, target_name in enumerate(self.classes):
             norm_target = target_name.replace(" ", "_").lower()
-            
+
             # 1. DenseNet lookup
-            d_val = 0.0
+            d_val = None
             if "densenet121" in raw_outputs:
                 for p_name, val in raw_outputs["densenet121"].items():
                     if p_name.replace(" ", "_").lower() == norm_target:
                         d_val = max(0.0, min(1.0, val))
                         break
-            individual_probs["densenet121"][idx] = d_val
 
-            # 2. ResNet lookup
-            r_val = d_val  # fallback to densenet if not in resnet
+            # 2. ResNet lookup (do NOT silently copy DenseNet if missing)
+            r_val = None
             if "resnet50" in raw_outputs:
                 for p_name, val in raw_outputs["resnet50"].items():
                     if p_name.replace(" ", "_").lower() == norm_target:
                         r_val = max(0.0, min(1.0, val))
                         break
-            individual_probs["resnet50"][idx] = r_val
 
-            # 3. EfficientNet is disabled (0.0)
+            individual_probs["densenet121"][idx] = d_val if d_val is not None else 0.0
+            individual_probs["resnet50"][idx] = r_val if r_val is not None else 0.0
             individual_probs["efficientnet"][idx] = 0.0
 
-            # Weighted combination: 0.6 * DenseNet + 0.4 * ResNet
-            ens_val = (self.weights["densenet121"] * d_val + self.weights["resnet50"] * r_val) / total_weight
-            ensemble_probs[idx] = float(ens_val)
+            weighted_sum = 0.0
+            active_weight = 0.0
+            if d_val is not None:
+                weighted_sum += self.weights["densenet121"] * d_val
+                active_weight += self.weights["densenet121"]
+            elif "densenet121" in raw_outputs:
+                self.last_missing_notes.append(f"{target_name}: missing in densenet121")
+
+            if r_val is not None:
+                weighted_sum += self.weights["resnet50"] * r_val
+                active_weight += self.weights["resnet50"]
+            elif "resnet50" in raw_outputs:
+                self.last_missing_notes.append(f"{target_name}: missing in resnet50")
+
+            ensemble_probs[idx] = float(weighted_sum / active_weight) if active_weight > 0 else 0.0
 
         return ensemble_probs, individual_probs

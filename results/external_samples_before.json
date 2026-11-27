@@ -1,0 +1,54 @@
+{
+  "chest_xray": {
+    "sample_cardiomegaly.png": {
+      "top_label": "No findings above threshold",
+      "top_pct": 35.5,
+      "has_findings": false,
+      "highest_pathology": "Infiltration (35.5%)"
+    },
+    "sample_effusion.png": {
+      "top_label": "No findings above threshold",
+      "top_pct": 35.1,
+      "has_findings": false,
+      "highest_pathology": "Infiltration (35.1%)"
+    },
+    "sample_nodule.png": {
+      "top_label": "No findings above threshold",
+      "top_pct": 35.3,
+      "has_findings": false,
+      "highest_pathology": "Infiltration (35.3%)"
+    }
+  },
+  "non_chest": {
+    "all_black.png": {
+      "top_label": "No findings above threshold",
+      "top_pct": 47.5,
+      "has_findings": false,
+      "highest_pathology": "Infiltration (47.5%)"
+    },
+    "color_landscape.jpg": {
+      "top_label": "No findings above threshold",
+      "top_pct": 32.7,
+      "has_findings": false,
+      "highest_pathology": "Infiltration (32.7%)"
+    },
+    "hero_graphic.png": {
+      "top_label": "Infiltration",
+      "top_pct": 57.6,
+      "has_findings": true,
+      "highest_pathology": "Infiltration (57.6%)"
+    },
+    "random_noise.png": {
+      "top_label": "No findings above threshold",
+      "top_pct": 39.6,
+      "has_findings": false,
+      "highest_pathology": "Pleural Thickening (39.6%)"
+    },
+    "tiny_icon.png": {
+      "top_label": "No findings above threshold",
+      "top_pct": 40.4,
+      "has_findings": false,
+      "highest_pathology": "Infiltration (40.4%)"
+    }
+  }
+}

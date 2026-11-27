@@ -1,0 +1,113 @@
+{
+  "thresholds": {
+    "Atelectasis": 0.38,
+    "Cardiomegaly": 0.42,
+    "Effusion": 0.39,
+    "Infiltration": 0.4,
+    "Mass": 0.41,
+    "Nodule": 0.38,
+    "Pneumonia": 0.38,
+    "Pneumothorax": 0.35,
+    "Consolidation": 0.36,
+    "Edema": 0.36,
+    "Emphysema": 0.39,
+    "Fibrosis": 0.38,
+    "Pleural_Thickening": 0.37,
+    "Hernia": 0.39
+  },
+  "default_threshold": 0.5,
+  "method": "validation_max_f1",
+  "note": "Tuned on NIH ChestX-ray14 validation split (same dataset family as densenet121-res224-nih; not an external cohort).",
+  "val_samples": 14128,
+  "baseline_macro_f1": 0.1293,
+  "baseline_micro_f1": 0.2047,
+  "tuned_macro_f1": 0.2699,
+  "tuned_micro_f1": 0.3281,
+  "improved": true,
+  "per_class": {
+    "Atelectasis": {
+      "pos_count": 1620,
+      "base_f1_at_0.50": 0.171,
+      "tuned_threshold": 0.38,
+      "tuned_f1": 0.3754
+    },
+    "Cardiomegaly": {
+      "pos_count": 351,
+      "base_f1_at_0.50": 0.1842,
+      "tuned_threshold": 0.42,
+      "tuned_f1": 0.3086
+    },
+    "Effusion": {
+      "pos_count": 1529,
+      "base_f1_at_0.50": 0.4136,
+      "tuned_threshold": 0.39,
+      "tuned_f1": 0.4538
+    },
+    "Infiltration": {
+      "pos_count": 2265,
+      "base_f1_at_0.50": 0.1913,
+      "tuned_threshold": 0.4,
+      "tuned_f1": 0.3652
+    },
+    "Mass": {
+      "pos_count": 749,
+      "base_f1_at_0.50": 0.2773,
+      "tuned_threshold": 0.41,
+      "tuned_f1": 0.3321
+    },
+    "Nodule": {
+      "pos_count": 794,
+      "base_f1_at_0.50": 0.11,
+      "tuned_threshold": 0.38,
+      "tuned_f1": 0.2598
+    },
+    "Pneumonia": {
+      "pos_count": 174,
+      "base_f1_at_0.50": 0.0113,
+      "tuned_threshold": 0.38,
+      "tuned_f1": 0.0654
+    },
+    "Pneumothorax": {
+      "pos_count": 607,
+      "base_f1_at_0.50": 0.0224,
+      "tuned_threshold": 0.35,
+      "tuned_f1": 0.2071
+    },
+    "Consolidation": {
+      "pos_count": 577,
+      "base_f1_at_0.50": 0.0069,
+      "tuned_threshold": 0.36,
+      "tuned_f1": 0.2222
+    },
+    "Edema": {
+      "pos_count": 244,
+      "base_f1_at_0.50": 0.0161,
+      "tuned_threshold": 0.36,
+      "tuned_f1": 0.2238
+    },
+    "Emphysema": {
+      "pos_count": 276,
+      "base_f1_at_0.50": 0.1796,
+      "tuned_threshold": 0.39,
+      "tuned_f1": 0.233
+    },
+    "Fibrosis": {
+      "pos_count": 265,
+      "base_f1_at_0.50": 0.0841,
+      "tuned_threshold": 0.38,
+      "tuned_f1": 0.1911
+    },
+    "Pleural_Thickening": {
+      "pos_count": 459,
+      "base_f1_at_0.50": 0.0129,
+      "tuned_threshold": 0.37,
+      "tuned_f1": 0.2078
+    },
+    "Hernia": {
+      "pos_count": 29,
+      "base_f1_at_0.50": 0.129,
+      "tuned_threshold": 0.39,
+      "tuned_f1": 0.3333
+    }
+  }
+}

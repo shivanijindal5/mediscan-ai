@@ -81,7 +81,7 @@ export default function ResultsView({ result, threshold, onThresholdChange }) {
           <div>
             <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1.5">
               <BarChart3 className="w-4 h-4 text-cyan-400" />
-              Primary Diagnostic Impression
+              Primary Model Impression (Research Prototype)
             </span>
             <h2 className="text-2xl font-bold text-white mt-1 flex items-center gap-2">
               {isNormalScan && <CheckCircle className="w-6 h-6 text-emerald-400 shrink-0" />}
@@ -133,7 +133,7 @@ export default function ResultsView({ result, threshold, onThresholdChange }) {
           {/* Decision Threshold Slider */}
           <div className="flex items-center space-x-3 bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-800">
             <Sliders className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-slate-400" title="Clinical decision cutoff threshold">
+            <span className="text-slate-400" title="Decision cutoff threshold">
               Decision Cutoff:
             </span>
             <input
@@ -156,7 +156,7 @@ export default function ResultsView({ result, threshold, onThresholdChange }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1">
               <Layers className="w-3.5 h-3.5 text-cyan-400" />
-              {model_info?.ensemble || 'Active Ensemble: 60% DenseNet-121 (NIH) + 40% ResNet-50 (Clinical) | EfficientNet-B0: Disabled'}
+              {model_info?.ensemble || 'Active Ensemble: 60% DenseNet-121 (NIH) + 40% ResNet-50 (Multi-CXR) | EfficientNet-B0: Disabled'}
             </span>
             {!isRejected && (
               <button

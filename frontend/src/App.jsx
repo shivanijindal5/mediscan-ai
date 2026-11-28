@@ -166,13 +166,13 @@ export default function App() {
         {/* Hero Section */}
         <div className="text-center space-y-2 max-w-2xl mx-auto">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold">
-            <span>Clinical Ensemble: DenseNet-121 (60%, NIH) + ResNet-50 (40%, Clinical) | EfficientNet (Disabled)</span>
+            <span>Research Ensemble: DenseNet-121 (60%, NIH) + ResNet-50 (40%, Multi-CXR) | EfficientNet (Disabled)</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-            Intelligent Multi-Disease Chest X-Ray Diagnostics
+            Multi-Disease Chest X-Ray Research Prototype
           </h1>
           <p className="text-sm text-slate-400">
-            Upload a chest radiograph to evaluate against 14 pathologies trained on the NIH ChestX-ray14 taxonomy with real-time explainable Grad-CAM activation mapping.
+            Upload a chest radiograph to evaluate against 14 NIH ChestX-ray14 pathologies using pretrained TorchXRayVision models with Grad-CAM attention mapping.
           </p>
         </div>
 
@@ -201,7 +201,7 @@ export default function App() {
           isAnalyzing={isAnalyzing}
         />
 
-        {/* Diagnostic Progress Loading */}
+        {/* Progress Loading */}
         {isAnalyzing && <AnalysisLoading />}
 
         {/* Results & Grad-CAM Section */}
@@ -209,7 +209,7 @@ export default function App() {
           <div className="space-y-8 max-w-4xl mx-auto">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-white tracking-tight">
-                AI Diagnostic Results & Attention Mapping
+                Model Output &amp; Attention Mapping (Research Prototype)
               </h2>
               <button
                 onClick={() => {

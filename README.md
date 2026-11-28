@@ -6,23 +6,23 @@ A full-stack deep-learning medical imaging application for multi-label chest rad
 
 ### What Is Pretrained vs. Original Work
 - **Pretrained Models (Third-Party Weights):** The served `/api/predict` endpoint runs TorchXRayVision `densenet121-res224-nih` (60% weight, trained on NIH ChestX-ray14) and `resnet50-res512-all` (40% weight, trained on multi-center CXR datasets), plus `ResNetAE(weights="101-elastic")` for optional out-of-distribution (OOD) detection.
-- **Original Engineering Work:** FastAPI inference & input-quality service (`backend/`), React + Vite clinical UI (`frontend/`), multi-scale ensemble & pathology mapping (`ml/ensemble.py`), Grad-CAM heatmap overlay (`ml/gradcam.py`), patient-disjoint dataset filtering/splitting (`ml/dataset.py`), strict checkpoint & evaluation scripts (`ml/model.py`, `ml/evaluate.py`, `ml/evaluate_app.py`, `ml/tune_thresholds.py`), and the custom training pipeline (`ml/train.py`).
+- **Original Engineering Work:** FastAPI inference & input-quality service (`backend/`), React + Vite research UI (`frontend/`), multi-scale ensemble & pathology mapping (`ml/ensemble.py`), Grad-CAM heatmap overlay (`ml/gradcam.py`), patient-disjoint dataset filtering/splitting (`ml/dataset.py`), strict checkpoint & evaluation scripts (`ml/model.py`, `ml/evaluate.py`, `ml/evaluate_app.py`, `ml/tune_thresholds.py`), and the custom training pipeline (`ml/train.py`).
 - **Input-Quality Limitations:** Pre-inference checks validate grayscale consistency, minimum resolution, aspect ratio, intensity contrast, and autoencoder reconstruction MSE. **Simple heuristics cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices.**
 
 ---
 
 ## 1. Project Overview & Problem Statement
 
-Chest radiography is one of the most common medical imaging examinations in clinical diagnostics. However, a single chest radiograph often presents multiple co-occurring pathologies (e.g., Cardiomegaly accompanied by Pleural Effusion or Atelectasis). 
+Chest radiography is one of the most common medical imaging examinations in radiology. A single chest radiograph often presents multiple co-occurring pathologies (e.g., Cardiomegaly accompanied by Pleural Effusion or Atelectasis).
 
-**MediScan AI** addresses this challenge by formulating diagnosis as an independent **multi-label classification** task across the 14 standard pathologies defined in the **NIH ChestX-ray14** dataset, accompanied by transparent **Grad-CAM** visual attention overlays.
+**MediScan AI** is a research decision-support prototype that formulates this problem as an independent **multi-label classification** task across the 14 standard pathologies defined in the **NIH ChestX-ray14** dataset, accompanied by **Grad-CAM** visual attention overlays.
 
 ---
 
 ## 2. Features
 
 - **Multi-Label Pathology Classification**: Predicts independent probabilities for 14 lung & cardiac conditions simultaneously.
-- **Explainable AI (Grad-CAM)**: Generates gradient-weighted class activation maps illustrating anatomical regions driving each diagnostic prediction.
+- **Explainable AI (Grad-CAM)**: Generates gradient-weighted class activation maps illustrating anatomical regions driving each model prediction.
 - **Interactive Decision Thresholding**: Allows real-time adjustment of classification thresholds to explore subtle findings vs high-confidence detections.
 - **Target Finding Inspection**: Allows dynamically switching the explainability heatmap to inspect model attention for any of the 14 disease classes.
 - **Zero Data Leakage Architecture**: Enforces patient-level grouping during dataset splitting so images from the same patient never cross between training, validation, and testing splits.
@@ -130,76 +130,70 @@ mediscan-ai/
 
 ---
 
-## 7. Quickstart Guide
+## 7. Run the Demo
 
 ### Prerequisites
 - Python 3.10+
 - Node.js 18+ and npm
 
-### 1. Install Backend & ML Dependencies
+### 1. Install Dependencies
 ```bash
 pip install -r requirements.txt
+cd frontend && npm install && cd ..
 ```
 
-### 2. Run Comprehensive Test Suite
+### 2. Start Backend & Frontend
+Terminal 1 (Backend on `http://localhost:8000`):
 ```bash
-python test_full_system.py
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-### 3. Start the FastAPI Backend
-```bash
-python backend/main.py
-```
-*The backend starts at `http://localhost:8000` with Swagger docs at `http://localhost:8000/docs`.*
-
-### 4. Start the React Frontend
+Terminal 2 (Frontend on `http://localhost:5173`):
 ```bash
 cd frontend
-npm install
 npm run dev
 ```
-*Open `http://localhost:5173` in your browser.*
+Open `http://localhost:5173` in your browser.
+
+### 3. Four NIH ChestX-ray14 Demo Images (in UI)
+| Demo Button | File (`frontend/public/samples/`) | Ground-Truth | Expected Prototype Output (with `models/thresholds.json`) |
+| :--- | :--- | :--- | :--- |
+| **NIH: Cardiomegaly** | `nih_cardiomegaly.png` | Cardiomegaly | Accepted (`status=ok`); Low confidence — highest: `Cardiomegaly (39.9%)` (below `0.42` cutoff) |
+| **NIH: Effusion** | `nih_effusion.png` | Effusion | Accepted (`status=ok`); Finding detected: `Effusion (59.1%)` (`has_findings=true`) |
+| **NIH: Pneumothorax** | `nih_pneumothorax.png` | Pneumothorax | Accepted (`status=ok`); Low confidence — highest: `Effusion (37.7%)` |
+| **NIH: No Finding** | `nih_normal.png` | No Finding | Accepted (`status=ok`); Low confidence — highest: `Fibrosis (32.8%)` |
+
+*(Three legacy synthetic geometric patterns are also kept in `frontend/public/samples/` and flag `status=warning` under the OOD gate.)*
+
+### 4. Run Tests
+```bash
+python test_phase1_audit.py
+python test_phase2_serving.py
+python test_full_system.py
+python test_ml_pipeline.py
+```
 
 ---
 
 ## 8. REST API Endpoints
 
 ### `GET /api/health`
-Checks backend readiness, active hardware device (CPU/CUDA), and model status.
+Checks backend readiness, active hardware device (CPU/CUDA), and ensemble status.
 
 ### `POST /api/predict`
-Accepts a radiograph file upload and returns multi-label probabilities and Grad-CAM visualization.
+Accepts a radiograph file upload and returns `input_quality`, `model_info`, multi-label probabilities, and Grad-CAM visualization.
 
 **Query Parameters:**
-- `threshold` *(float, optional, default: 0.35)*: Clinical detection threshold.
+- `threshold` *(float, optional)*: Optional UI slider override; when omitted, uses per-class thresholds from `models/thresholds.json`.
 - `target_class` *(string, optional)*: Specific disease to generate Grad-CAM for.
-
-**Sample JSON Response:**
-```json
-{
-  "top_prediction": {
-    "label": "Cardiomegaly",
-    "raw_label": "Cardiomegaly",
-    "confidence": 0.7421,
-    "percentage": 74.2,
-    "risk_level": "High",
-    "is_detected": true
-  },
-  "has_findings": true,
-  "threshold_used": 0.35,
-  "explained_finding": "Cardiomegaly",
-  "gradcam_image": "data:image/jpeg;base64,...",
-  "predictions": [
-    { "label": "Cardiomegaly", "confidence": 0.7421, "percentage": 74.2, "risk_level": "High", "is_detected": true },
-    { "label": "Effusion", "confidence": 0.4120, "percentage": 41.2, "risk_level": "Moderate", "is_detected": true },
-    { "label": "Atelectasis", "confidence": 0.1830, "percentage": 18.3, "risk_level": "Low", "is_detected": false }
-  ],
-  "inference_time_ms": 48.2
-}
-```
 
 ---
 
 ## 9. Limitations & Medical Disclaimer
 
-> **IMPORTANT MEDICAL DISCLAIMER**: MediScan AI is an educational and academic engineering research prototype designed to demonstrate deep learning and computer vision architectures. It is **not** a certified medical diagnostic device and must never be used for clinical diagnosis, patient management, or medical decision making. Always consult a qualified licensed radiologist.
+### Known Limitations
+- **Not an unseen-data evaluation:** The served `densenet121-res224-nih` and `resnet50-res512-all` models were trained on NIH ChestX-ray14 data, and `models/thresholds.json` was tuned on the NIH validation split. Reported metrics (`0.7793` mean ROC-AUC, `0.2682` test macro F1) are in-domain NIH numbers and do not measure generalization to external hospitals.
+- **Input-quality gate limits:** The pre-inference guard checks grayscale consistency, minimum size (`>=128px`), aspect ratio (`<=2.5`), contrast (`std >= 15.0`), and `ResNetAE(101-elastic)` reconstruction MSE (`warn > 6492`, `reject > 8526`). **Simple heuristics and autoencoder MSE cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices.**
+- **Research prototype only:** Low-prevalence classes (e.g., Pneumonia F1 `0.0840`) remain challenging, and Grad-CAM is an interpretability aid rather than localization ground truth.
+
+> **IMPORTANT MEDICAL DISCLAIMER**: MediScan AI is an educational and academic engineering research decision-support prototype. It is **not** a certified medical device and must never be used for diagnosis, patient management, or medical decision making. Always consult a qualified licensed radiologist.

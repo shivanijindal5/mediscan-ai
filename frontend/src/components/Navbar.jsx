@@ -23,7 +23,7 @@ export default function Navbar({ onToggleHistory, historyCount, isOnline }) {
             <div className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-rose-500'}`}></div>
             <span className="text-slate-300 flex items-center gap-1">
               <Cpu className="w-3.5 h-3.5 text-slate-400" />
-              {isOnline ? 'Clinical Engine Ready (DenseNet-121 + ResNet-50)' : 'Backend Offline'}
+              {isOnline ? 'Research Engine Ready (DenseNet-121 + ResNet-50)' : 'Backend Offline'}
             </span>
           </div>
 

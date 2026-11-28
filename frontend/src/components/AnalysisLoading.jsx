@@ -24,7 +24,7 @@ export default function AnalysisLoading() {
       <div className="flex items-center space-x-3 mb-6">
         <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
         <div>
-          <h3 className="text-base font-semibold text-white">Running Deep Learning Diagnostics</h3>
+          <h3 className="text-base font-semibold text-white">Running Research Prototype Analysis</h3>
           <p className="text-xs text-slate-400">Processing on PyTorch DenseNet-121 Architecture</p>
         </div>
       </div>

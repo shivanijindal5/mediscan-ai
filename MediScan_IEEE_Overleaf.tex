@@ -1,0 +1,132 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{MediScan -- Multi-Disease Detection from Chest X-Rays Using Deep Learning Ensemble: Research Decision-Support Prototype}
+
+\author{
+\IEEEauthorblockN{Shivani Jindal}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{Chitkara University}\\
+Rajpura, Punjab, India \\
+shivani8582.beaift24@chitkara.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}
+MediScan AI is an educational and research decision-support prototype for multi-label thoracic abnormality detection from chest radiographs across the 14 NIH ChestX-ray14 categories. The served backend runs pretrained TorchXRayVision weights---\texttt{densenet121-res224-nih} (60\% weight, $224\times224$) and \texttt{resnet50-res512-all} (40\% weight, $512\times512$)---while EfficientNet-B0 is excluded (weight 0.0) due to the absence of verified ChestX-ray14 weights. Grad-CAM targeting \texttt{features.denseblock4} provides visual attention overlays, and a pre-inference input-quality gate combines monochrome/contrast heuristics with \texttt{ResNetAE(101-elastic)} out-of-distribution (OOD) detection calibrated on 500 NIH validation images. On the 14,118 held-out NIH test samples (after filtering 17,728 CSV rows missing from disk), the served ensemble achieves a mean macro ROC-AUC of 0.7793 and mean AP of 0.2071, with test macro F1 improving from 0.1362 (fixed 0.50 cutoff) to 0.2682 using validation-tuned per-class thresholds. Because the served models were pretrained on NIH ChestX-ray14 data, this evaluation is not a true unseen-data test. The system is not intended for diagnosis or clinical use.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Chest X-Ray, Multi-Label Classification, TorchXRayVision, DenseNet121, ResNet50, Grad-CAM, FastAPI, React, Research Prototype.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Chest X-rays (CXRs) frequently present multiple co-occurring thoracic abnormalities. MediScan AI formulates automated screening as an unconstrained multi-label classification problem across the 14 NIH ChestX-ray14 pathologies, pairing a React/Vite frontend and FastAPI backend with Grad-CAM visual attention overlays.
+
+\section{Scope \& Engineering Work Completed}
+Completed engineering work covers: (1) filtering 17,728 missing image rows prior to patient-disjoint splitting (\texttt{seed=42}, 70/15/15); (2) removing the silent black-image fallback in \texttt{ml/dataset.py}; (3) strict checkpoint loading with class-order validation in \texttt{ml/model.py}; (4) serving pretrained TorchXRayVision DenseNet-121 and ResNet-50 weights in \texttt{ml/ensemble.py} (with EfficientNet-B0 disabled); (5) Grad-CAM overlays; (6) input-quality and autoencoder OOD gating in \texttt{backend/service.py}; and (7) validation-tuned per-class thresholds in \texttt{models/thresholds.json}.
+
+\section{Technology Stack}
+\begin{table}[htbp]
+\caption{MediScan AI Technology Stack}
+\label{tab:tech_stack}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ll}
+\toprule
+\textbf{Component} & \textbf{Technology \& Version} \\
+\midrule
+Programming & Python 3.10+, JavaScript (ES6+) \\
+Deep Learning & PyTorch 2.13.0+cu126, TorchXRayVision 1.5.5 \\
+Served Models & \texttt{densenet121-res224-nih} (0.6), \texttt{resnet50-res512-all} (0.4) \\
+OOD Gate & \texttt{ResNetAE(101-elastic)} + image heuristics \\
+Explainability & Grad-CAM (\texttt{features.denseblock4}) \\
+Backend \& UI & FastAPI, Uvicorn, React 18, Vite, Tailwind CSS \\
+Dataset & NIH ChestX-ray14 (94,392 existing / 112,120 CSV rows) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Project Flow \& Preprocessing}
+\begin{center}
+\fbox{\scriptsize\textbf{User $\rightarrow$ React $\rightarrow$ FastAPI $\rightarrow$ Input Guard $\rightarrow$ [-1024, 1024] Norm $\rightarrow$ Ensemble $\rightarrow$ Grad-CAM}}
+\end{center}
+The serving path (\texttt{ml/ensemble.py}) converts images to single-channel grayscale, applies $[-1024, 1024]$ intensity normalization via \texttt{xrv.datasets.normalize(img, 255)}, applies \texttt{XRayCenterCrop}, and resizes to $224\times224$ (DenseNet-121) and $512\times512$ (ResNet-50). By contrast, the local training pipeline (\texttt{ml/dataset.py}) uses 3-channel RGB, ImageNet normalization, and $224\times224$ resize.
+
+\section{Multi-Label Ensemble \& Thresholds}
+Models output independent per-class probabilities with TorchXRayVision's internal \texttt{op\_norm} already applied:
+\begin{equation}
+P_E(d) = 0.60\,P_D(d) + 0.40\,P_R(d)
+\end{equation}
+Missing pathologies in ResNet-50 are excluded from the weighted denominator and reported rather than silently copied from DenseNet-121. Default inference uses per-class thresholds from \texttt{models/thresholds.json} (tuned on the 14,128 NIH validation samples, where tuning-set Macro F1 reached 0.2699), while the UI slider acts as an explicit override. When no threshold is exceeded and the top score is below 0.40, a low-confidence notice is returned.
+
+\section{Empirical Evaluation (NIH Test Split)}
+After fixing class-order mapping and missing files, the local 1-epoch checkpoint (\texttt{models/mediscan\_densenet121.pth}, \texttt{val\_loss=0.7041}) achieved 0.5072 mean ROC-AUC (AP 0.0546) on the 14,118 test images and is not served. Table~\ref{tab:served_eval} reports the served ensemble on the same 14,118 test images (\texttt{results/eval\_served\_ensemble.json}, \texttt{results/test\_split\_thresholds\_comparison.json}). \textit{Note: the served models were pretrained on NIH data, so this is not an unseen-data test.}
+
+\begin{table}[htbp]
+\caption{Served Ensemble on 14,118 NIH Test Images}
+\label{tab:served_eval}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Pathology} & \textbf{Pos} & \textbf{ROC-AUC} & \textbf{AP} & \textbf{F1 (0.50)} & \textbf{F1 (Tuned)} \\
+\midrule
+Atelectasis & 1,533 & 0.7728 & 0.3126 & 0.1616 & 0.3599 \\
+Cardiomegaly & 381 & 0.8570 & 0.2325 & 0.2309 & 0.2902 \\
+Effusion & 1,770 & 0.8528 & 0.4888 & 0.4803 & 0.4929 \\
+Infiltration & 2,428 & 0.6878 & 0.3038 & 0.2405 & 0.3787 \\
+Mass & 810 & 0.8015 & 0.2874 & 0.2430 & 0.3372 \\
+Nodule & 841 & 0.7062 & 0.2031 & 0.1311 & 0.2691 \\
+Pneumonia & 162 & 0.7526 & 0.0361 & 0.0000 & 0.0840 \\
+Pneumothorax & 506 & 0.7524 & 0.1138 & 0.0039 & 0.1947 \\
+Consolidation & 653 & 0.7980 & 0.1565 & 0.0030 & 0.2325 \\
+Edema & 353 & 0.8531 & 0.1571 & 0.0055 & 0.2401 \\
+Emphysema & 285 & 0.7444 & 0.1977 & 0.2249 & 0.2515 \\
+Fibrosis & 204 & 0.7863 & 0.0810 & 0.0693 & 0.1458 \\
+Pleural\_Thickening & 446 & 0.7815 & 0.1340 & 0.0174 & 0.1923 \\
+Hernia & 19 & 0.7646 & 0.1946 & 0.0952 & 0.2857 \\
+\midrule
+\textbf{Macro / Mean} & -- & \textbf{0.7793} & \textbf{0.2071} & \textbf{0.1362} & \textbf{0.2682} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1mm}
+\footnotesize{\textit{Micro F1 on test split: 0.2402 (fixed 0.50) vs 0.3379 (\texttt{models/thresholds.json}).}}
+\end{table}
+
+\section{Input-Quality \& OOD Guard}
+Over 500 random NIH validation images (\texttt{results/ood\_calibration\_nih\_val.json}), \texttt{ResNetAE(101-elastic)} MSE spanned min 909.16, median 3,267.09, p95 6,491.98, p99 8,525.68, max 10,052.83 (min intensity std 29.67). Cutoffs were set at p95 (warn $>6,492.0$) and p99 (reject $>8,526.0$), alongside size, aspect ratio, grayscale, and contrast checks. Over HTTP \texttt{POST /api/predict} (\texttt{results/e2e\_predict.json}), 4/4 real NIH test CXRs were accepted and 5/5 non-medical/invalid samples were rejected.
+
+\section{Limitations}
+\begin{itemize}
+    \item \textbf{Not an unseen-data test:} Served weights and validation thresholds are both derived from NIH ChestX-ray14; external hospital generalization is untested.
+    \item \textbf{Other radiographs \& CT slices:} 2/2 monochrome non-chest proxy images (\texttt{other\_radiographs/}) were accepted. Simple heuristics and autoencoder MSE cannot reliably reject hand/knee X-rays or CT slices.
+    \item \textbf{Research prototype only:} Low-prevalence F1 remains modest (e.g., Pneumonia F1 = 0.0840); not for diagnosis.
+\end{itemize}
+
+\begin{thebibliography}{00}
+\bibitem{b1} X. Wang et al., ``ChestX-ray8: Hospital-scale chest X-ray database and benchmarks,'' in \textit{Proc. IEEE CVPR}, 2017, pp. 2097--2106.
+\bibitem{b2} G. Huang et al., ``Densely connected convolutional networks,'' in \textit{Proc. IEEE CVPR}, 2017, pp. 4700--4708.
+\bibitem{b3} K. He et al., ``Deep residual learning for image recognition,'' in \textit{Proc. IEEE CVPR}, 2016, pp. 770--778.
+\bibitem{b4} R. R. Selvaraju et al., ``Grad-CAM: Visual explanations from deep networks,'' in \textit{Proc. IEEE ICCV}, 2017, pp. 618--626.
+\bibitem{b5} J. P. Cohen et al., ``On the limits of cross-domain generalization in automated chest X-ray classification,'' in \textit{Proc. MIDL}, 2020.
+\end{thebibliography}
+
+\end{document}

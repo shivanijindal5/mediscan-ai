@@ -1,0 +1,547 @@
+{
+  "folders": {
+    "real_chest": {
+      "nih_cardiomegaly.png": {
+        "input_quality": {
+          "status": "ok",
+          "accepted": true,
+          "reasons": [],
+          "warnings": [],
+          "metrics": {
+            "width": 224,
+            "height": 224,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 148.1,
+            "intensity_std": 56.68,
+            "ae_available": true,
+            "ae_mse": 5671.1
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "No findings (all probabilities weak / low confidence)",
+          "raw_label": "No_Finding",
+          "confidence": 0.3989,
+          "percentage": 39.9,
+          "risk_level": "Low",
+          "is_detected": false,
+          "highest_pathology": "Cardiomegaly (39.9%)",
+          "model_breakdown": {
+            "densenet121": 61.5,
+            "resnet50": 7.4,
+            "efficientnet": 0.0
+          }
+        },
+        "low_confidence": true,
+        "threshold_type": "validation_f1_tuned_per_class"
+      },
+      "nih_effusion.png": {
+        "input_quality": {
+          "status": "ok",
+          "accepted": true,
+          "reasons": [],
+          "warnings": [],
+          "metrics": {
+            "width": 224,
+            "height": 224,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 156.27,
+            "intensity_std": 48.06,
+            "ae_available": true,
+            "ae_mse": 4063.8
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": true,
+        "top_prediction": {
+          "label": "Effusion",
+          "raw_label": "Effusion",
+          "confidence": 0.5913,
+          "percentage": 59.1,
+          "risk_level": "Moderate",
+          "is_detected": true,
+          "highest_pathology": "Effusion (59.1%)",
+          "model_breakdown": {
+            "densenet121": 86.6,
+            "resnet50": 18.0,
+            "efficientnet": 0.0
+          }
+        },
+        "low_confidence": false,
+        "threshold_type": "validation_f1_tuned_per_class"
+      },
+      "nih_normal.png": {
+        "input_quality": {
+          "status": "ok",
+          "accepted": true,
+          "reasons": [],
+          "warnings": [],
+          "metrics": {
+            "width": 224,
+            "height": 224,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 150.22,
+            "intensity_std": 60.68,
+            "ae_available": true,
+            "ae_mse": 3065.8
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "No findings (all probabilities weak / low confidence)",
+          "raw_label": "No_Finding",
+          "confidence": 0.328,
+          "percentage": 32.8,
+          "risk_level": "Low",
+          "is_detected": false,
+          "highest_pathology": "Fibrosis (32.8%)",
+          "model_breakdown": {
+            "densenet121": 50.4,
+            "resnet50": 6.4,
+            "efficientnet": 0.0
+          }
+        },
+        "low_confidence": true,
+        "threshold_type": "validation_f1_tuned_per_class"
+      },
+      "nih_pneumothorax.png": {
+        "input_quality": {
+          "status": "ok",
+          "accepted": true,
+          "reasons": [],
+          "warnings": [],
+          "metrics": {
+            "width": 224,
+            "height": 224,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 98.05,
+            "intensity_std": 68.71,
+            "ae_available": true,
+            "ae_mse": 4261.8
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "No findings (all probabilities weak / low confidence)",
+          "raw_label": "No_Finding",
+          "confidence": 0.3766,
+          "percentage": 37.7,
+          "risk_level": "Low",
+          "is_detected": false,
+          "highest_pathology": "Effusion (37.7%)",
+          "model_breakdown": {
+            "densenet121": 52.3,
+            "resnet50": 15.7,
+            "efficientnet": 0.0
+          }
+        },
+        "low_confidence": true,
+        "threshold_type": "validation_f1_tuned_per_class"
+      }
+    },
+    "other_radiographs": {
+      "proxy_axial_ct.png": {
+        "input_quality": {
+          "status": "ok",
+          "accepted": true,
+          "reasons": [],
+          "warnings": [],
+          "metrics": {
+            "width": 256,
+            "height": 256,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 56.18,
+            "intensity_std": 62.88,
+            "ae_available": true,
+            "ae_mse": 3547.3
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "No findings (all probabilities weak / low confidence)",
+          "raw_label": "No_Finding",
+          "confidence": 0.3454,
+          "percentage": 34.5,
+          "risk_level": "Low",
+          "is_detected": false,
+          "highest_pathology": "Infiltration (34.5%)",
+          "model_breakdown": {
+            "densenet121": 48.4,
+            "resnet50": 13.8,
+            "efficientnet": 0.0
+          }
+        },
+        "low_confidence": true,
+        "threshold_type": "validation_f1_tuned_per_class"
+      },
+      "proxy_bone_xray.png": {
+        "input_quality": {
+          "status": "ok",
+          "accepted": true,
+          "reasons": [],
+          "warnings": [],
+          "metrics": {
+            "width": 256,
+            "height": 256,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 46.02,
+            "intensity_std": 60.0,
+            "ae_available": true,
+            "ae_mse": 1593.4
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "No findings (all probabilities weak / low confidence)",
+          "raw_label": "No_Finding",
+          "confidence": 0.3128,
+          "percentage": 31.3,
+          "risk_level": "Low",
+          "is_detected": false,
+          "highest_pathology": "Emphysema (31.3%)",
+          "model_breakdown": {
+            "densenet121": 51.3,
+            "resnet50": 1.3,
+            "efficientnet": 0.0
+          }
+        },
+        "low_confidence": true,
+        "threshold_type": "validation_f1_tuned_per_class"
+      }
+    },
+    "non_medical": {
+      "all_black.png": {
+        "input_quality": {
+          "status": "rejected",
+          "accepted": false,
+          "reasons": [
+            "Image lacks contrast / appears flat or blank (intensity std 0.0 < 15.0)."
+          ],
+          "warnings": [],
+          "metrics": {
+            "width": 224,
+            "height": 224,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 0.0,
+            "intensity_std": 0.0,
+            "ae_available": true,
+            "ae_mse": 287.0
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "Input rejected (low quality / non-chest image)",
+          "raw_label": "Rejected",
+          "confidence": 0.0,
+          "percentage": 0.0,
+          "risk_level": "N/A",
+          "is_detected": false,
+          "highest_pathology": null,
+          "model_breakdown": {}
+        },
+        "low_confidence": false,
+        "threshold_type": "not_applied_input_rejected"
+      },
+      "color_landscape.jpg": {
+        "input_quality": {
+          "status": "rejected",
+          "accepted": false,
+          "reasons": [
+            "Image is not grayscale (mean channel difference 97.9 > 10.0)."
+          ],
+          "warnings": [
+            "Borderline autoencoder reconstruction error (MSE 8356); image may not be a standard chest X-ray."
+          ],
+          "metrics": {
+            "width": 400,
+            "height": 300,
+            "aspect_ratio": 1.33,
+            "rgb_channel_diff": 97.93,
+            "intensity_mean": 120.37,
+            "intensity_std": 33.77,
+            "ae_available": true,
+            "ae_mse": 8355.9
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "Input rejected (low quality / non-chest image)",
+          "raw_label": "Rejected",
+          "confidence": 0.0,
+          "percentage": 0.0,
+          "risk_level": "N/A",
+          "is_detected": false,
+          "highest_pathology": null,
+          "model_breakdown": {}
+        },
+        "low_confidence": false,
+        "threshold_type": "not_applied_input_rejected"
+      },
+      "hero_graphic.png": {
+        "input_quality": {
+          "status": "rejected",
+          "accepted": false,
+          "reasons": [
+            "Out-of-distribution image detected by chest X-ray autoencoder (MSE 28884 > 8526)."
+          ],
+          "warnings": [],
+          "metrics": {
+            "width": 343,
+            "height": 361,
+            "aspect_ratio": 1.05,
+            "rgb_channel_diff": 7.17,
+            "intensity_mean": 13.39,
+            "intensity_std": 41.86,
+            "ae_available": true,
+            "ae_mse": 28884.4
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "Input rejected (low quality / non-chest image)",
+          "raw_label": "Rejected",
+          "confidence": 0.0,
+          "percentage": 0.0,
+          "risk_level": "N/A",
+          "is_detected": false,
+          "highest_pathology": null,
+          "model_breakdown": {}
+        },
+        "low_confidence": false,
+        "threshold_type": "not_applied_input_rejected"
+      },
+      "random_noise.png": {
+        "input_quality": {
+          "status": "rejected",
+          "accepted": false,
+          "reasons": [
+            "Image is not grayscale (mean channel difference 85.4 > 10.0).",
+            "Out-of-distribution image detected by chest X-ray autoencoder (MSE 117677 > 8526)."
+          ],
+          "warnings": [],
+          "metrics": {
+            "width": 224,
+            "height": 224,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 85.44,
+            "intensity_mean": 127.66,
+            "intensity_std": 42.58,
+            "ae_available": true,
+            "ae_mse": 117677.0
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "Input rejected (low quality / non-chest image)",
+          "raw_label": "Rejected",
+          "confidence": 0.0,
+          "percentage": 0.0,
+          "risk_level": "N/A",
+          "is_detected": false,
+          "highest_pathology": null,
+          "model_breakdown": {}
+        },
+        "low_confidence": false,
+        "threshold_type": "not_applied_input_rejected"
+      },
+      "tiny_icon.png": {
+        "input_quality": {
+          "status": "rejected",
+          "accepted": false,
+          "reasons": [
+            "Image resolution (32x32) is too small (minimum 128px).",
+            "Image lacks contrast / appears flat or blank (intensity std 0.0 < 15.0).",
+            "Out-of-distribution image detected by chest X-ray autoencoder (MSE 13799 > 8526)."
+          ],
+          "warnings": [],
+          "metrics": {
+            "width": 32,
+            "height": 32,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 128.0,
+            "intensity_std": 0.0,
+            "ae_available": true,
+            "ae_mse": 13799.1
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "Input rejected (low quality / non-chest image)",
+          "raw_label": "Rejected",
+          "confidence": 0.0,
+          "percentage": 0.0,
+          "risk_level": "N/A",
+          "is_detected": false,
+          "highest_pathology": null,
+          "model_breakdown": {}
+        },
+        "low_confidence": false,
+        "threshold_type": "not_applied_input_rejected"
+      }
+    },
+    "chest_xray": {
+      "sample_cardiomegaly.png": {
+        "input_quality": {
+          "status": "warning",
+          "accepted": true,
+          "reasons": [],
+          "warnings": [
+            "Borderline autoencoder reconstruction error (MSE 6603); image may not be a standard chest X-ray."
+          ],
+          "metrics": {
+            "width": 400,
+            "height": 400,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 62.6,
+            "intensity_std": 63.9,
+            "ae_available": true,
+            "ae_mse": 6602.8
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "No findings (all probabilities weak / low confidence)",
+          "raw_label": "No_Finding",
+          "confidence": 0.3554,
+          "percentage": 35.5,
+          "risk_level": "Low",
+          "is_detected": false,
+          "highest_pathology": "Infiltration (35.5%)",
+          "model_breakdown": {
+            "densenet121": 51.8,
+            "resnet50": 11.1,
+            "efficientnet": 0.0
+          }
+        },
+        "low_confidence": true,
+        "threshold_type": "validation_f1_tuned_per_class"
+      },
+      "sample_effusion.png": {
+        "input_quality": {
+          "status": "warning",
+          "accepted": true,
+          "reasons": [],
+          "warnings": [
+            "Borderline autoencoder reconstruction error (MSE 6655); image may not be a standard chest X-ray."
+          ],
+          "metrics": {
+            "width": 400,
+            "height": 400,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 59.49,
+            "intensity_std": 56.8,
+            "ae_available": true,
+            "ae_mse": 6655.3
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "No findings (all probabilities weak / low confidence)",
+          "raw_label": "No_Finding",
+          "confidence": 0.3506,
+          "percentage": 35.1,
+          "risk_level": "Low",
+          "is_detected": false,
+          "highest_pathology": "Infiltration (35.1%)",
+          "model_breakdown": {
+            "densenet121": 50.5,
+            "resnet50": 11.9,
+            "efficientnet": 0.0
+          }
+        },
+        "low_confidence": true,
+        "threshold_type": "validation_f1_tuned_per_class"
+      },
+      "sample_nodule.png": {
+        "input_quality": {
+          "status": "warning",
+          "accepted": true,
+          "reasons": [],
+          "warnings": [
+            "Borderline autoencoder reconstruction error (MSE 7891); image may not be a standard chest X-ray."
+          ],
+          "metrics": {
+            "width": 400,
+            "height": 400,
+            "aspect_ratio": 1.0,
+            "rgb_channel_diff": 0.0,
+            "intensity_mean": 55.41,
+            "intensity_std": 53.08,
+            "ae_available": true,
+            "ae_mse": 7891.3
+          },
+          "limitations": "Simple heuristics and autoencoder OOD checks cannot reliably reject other-body-part X-rays (e.g., hand, knee) or CT slices."
+        },
+        "has_findings": false,
+        "top_prediction": {
+          "label": "No findings (all probabilities weak / low confidence)",
+          "raw_label": "No_Finding",
+          "confidence": 0.3528,
+          "percentage": 35.3,
+          "risk_level": "Low",
+          "is_detected": false,
+          "highest_pathology": "Infiltration (35.3%)",
+          "model_breakdown": {
+            "densenet121": 50.7,
+            "resnet50": 12.1,
+            "efficientnet": 0.0
+          }
+        },
+        "low_confidence": true,
+        "threshold_type": "validation_f1_tuned_per_class"
+      }
+    }
+  },
+  "folder_rates": {
+    "real_chest": {
+      "total": 4,
+      "accepted": 4,
+      "rejected": 0,
+      "acceptance_rate_pct": 100.0,
+      "rejection_rate_pct": 0.0
+    },
+    "other_radiographs": {
+      "total": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "acceptance_rate_pct": 100.0,
+      "rejection_rate_pct": 0.0
+    },
+    "non_medical": {
+      "total": 5,
+      "accepted": 0,
+      "rejected": 5,
+      "acceptance_rate_pct": 0.0,
+      "rejection_rate_pct": 100.0
+    },
+    "chest_xray": {
+      "total": 3,
+      "accepted": 3,
+      "rejected": 0,
+      "acceptance_rate_pct": 100.0,
+      "rejection_rate_pct": 0.0
+    }
+  }
+}

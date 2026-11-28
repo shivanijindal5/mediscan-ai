@@ -19,13 +19,14 @@ from ml.gradcam import GradCAM, overlay_cam, pil_to_base64
 DISCLAIMER_TEXT = "FOR EDUCATIONAL AND RESEARCH PURPOSES ONLY. NOT FOR DIAGNOSIS OR CLINICAL DECISION MAKING."
 THRESHOLDS_PATH = os.path.join(ROOT_DIR, "models", "thresholds.json")
 
-# Input-quality & OOD thresholds calibrated on tests/external_samples/
+# Input-quality & OOD thresholds calibrated from 500 NIH validation images
+# (AE_MSE_WARN = p95: 6491.98, AE_MSE_REJECT = p99: 8525.68; NIH val min intensity_std = 29.67)
 MIN_IMAGE_DIM = 128
 MAX_ASPECT_RATIO = 2.5
 MAX_RGB_CHANNEL_DIFF = 10.0
-MIN_INTENSITY_STD = 12.0
-AE_MSE_WARN = 12000.0
-AE_MSE_REJECT = 18000.0
+MIN_INTENSITY_STD = 15.0
+AE_MSE_WARN = 6492.0
+AE_MSE_REJECT = 8526.0
 LOW_CONFIDENCE_CEILING = 0.40
 
 

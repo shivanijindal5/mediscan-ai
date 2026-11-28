@@ -1,0 +1,206 @@
+{
+  "split": "NIH held-out test split",
+  "test_samples": 14118,
+  "fixed_0.50_macro_f1": 0.1362,
+  "fixed_0.50_micro_f1": 0.2402,
+  "tuned_macro_f1": 0.2682,
+  "tuned_micro_f1": 0.3379,
+  "per_class": {
+    "Atelectasis": {
+      "pos_count": 1533,
+      "tuned_threshold": 0.38,
+      "fixed_0.50": {
+        "precision": 0.5556,
+        "recall": 0.0946,
+        "f1": 0.1616
+      },
+      "tuned": {
+        "precision": 0.2581,
+        "recall": 0.5943,
+        "f1": 0.3599
+      }
+    },
+    "Cardiomegaly": {
+      "pos_count": 381,
+      "tuned_threshold": 0.42,
+      "fixed_0.50": {
+        "precision": 0.4538,
+        "recall": 0.1549,
+        "f1": 0.2309
+      },
+      "tuned": {
+        "precision": 0.3206,
+        "recall": 0.2651,
+        "f1": 0.2902
+      }
+    },
+    "Effusion": {
+      "pos_count": 1770,
+      "tuned_threshold": 0.39,
+      "fixed_0.50": {
+        "precision": 0.5125,
+        "recall": 0.452,
+        "f1": 0.4803
+      },
+      "tuned": {
+        "precision": 0.3727,
+        "recall": 0.7277,
+        "f1": 0.4929
+      }
+    },
+    "Infiltration": {
+      "pos_count": 2428,
+      "tuned_threshold": 0.4,
+      "fixed_0.50": {
+        "precision": 0.3843,
+        "recall": 0.175,
+        "f1": 0.2405
+      },
+      "tuned": {
+        "precision": 0.2954,
+        "recall": 0.5276,
+        "f1": 0.3787
+      }
+    },
+    "Mass": {
+      "pos_count": 810,
+      "tuned_threshold": 0.41,
+      "fixed_0.50": {
+        "precision": 0.4888,
+        "recall": 0.1617,
+        "f1": 0.243
+      },
+      "tuned": {
+        "precision": 0.3197,
+        "recall": 0.3568,
+        "f1": 0.3372
+      }
+    },
+    "Nodule": {
+      "pos_count": 841,
+      "tuned_threshold": 0.38,
+      "fixed_0.50": {
+        "precision": 0.4741,
+        "recall": 0.0761,
+        "f1": 0.1311
+      },
+      "tuned": {
+        "precision": 0.2435,
+        "recall": 0.3008,
+        "f1": 0.2691
+      }
+    },
+    "Pneumonia": {
+      "pos_count": 162,
+      "tuned_threshold": 0.38,
+      "fixed_0.50": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "tuned": {
+        "precision": 0.0608,
+        "recall": 0.1358,
+        "f1": 0.084
+      }
+    },
+    "Pneumothorax": {
+      "pos_count": 506,
+      "tuned_threshold": 0.35,
+      "fixed_0.50": {
+        "precision": 0.1,
+        "recall": 0.002,
+        "f1": 0.0039
+      },
+      "tuned": {
+        "precision": 0.1464,
+        "recall": 0.2905,
+        "f1": 0.1947
+      }
+    },
+    "Consolidation": {
+      "pos_count": 653,
+      "tuned_threshold": 0.36,
+      "fixed_0.50": {
+        "precision": 0.3333,
+        "recall": 0.0015,
+        "f1": 0.003
+      },
+      "tuned": {
+        "precision": 0.1608,
+        "recall": 0.4196,
+        "f1": 0.2325
+      }
+    },
+    "Edema": {
+      "pos_count": 353,
+      "tuned_threshold": 0.36,
+      "fixed_0.50": {
+        "precision": 0.1111,
+        "recall": 0.0028,
+        "f1": 0.0055
+      },
+      "tuned": {
+        "precision": 0.1801,
+        "recall": 0.3598,
+        "f1": 0.2401
+      }
+    },
+    "Emphysema": {
+      "pos_count": 285,
+      "tuned_threshold": 0.39,
+      "fixed_0.50": {
+        "precision": 0.717,
+        "recall": 0.1333,
+        "f1": 0.2249
+      },
+      "tuned": {
+        "precision": 0.2981,
+        "recall": 0.2175,
+        "f1": 0.2515
+      }
+    },
+    "Fibrosis": {
+      "pos_count": 204,
+      "tuned_threshold": 0.38,
+      "fixed_0.50": {
+        "precision": 0.2963,
+        "recall": 0.0392,
+        "f1": 0.0693
+      },
+      "tuned": {
+        "precision": 0.1077,
+        "recall": 0.2255,
+        "f1": 0.1458
+      }
+    },
+    "Pleural_Thickening": {
+      "pos_count": 446,
+      "tuned_threshold": 0.37,
+      "fixed_0.50": {
+        "precision": 0.3077,
+        "recall": 0.009,
+        "f1": 0.0174
+      },
+      "tuned": {
+        "precision": 0.1576,
+        "recall": 0.2466,
+        "f1": 0.1923
+      }
+    },
+    "Hernia": {
+      "pos_count": 19,
+      "tuned_threshold": 0.39,
+      "fixed_0.50": {
+        "precision": 0.5,
+        "recall": 0.0526,
+        "f1": 0.0952
+      },
+      "tuned": {
+        "precision": 0.4444,
+        "recall": 0.2105,
+        "f1": 0.2857
+      }
+    }
+  }
+}

@@ -12,3 +12,5 @@ dist/
 .DS_Store
 data/raw/
 data/images/
+
+test_run_data/

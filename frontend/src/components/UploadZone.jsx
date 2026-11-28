@@ -78,40 +78,88 @@ export default function UploadZone({ onImageSelected, onAnalyze, selectedFile, p
             Supports standardized DICOM exports, high-resolution PNG, and JPEG formats (up to 15MB)
           </p>
 
-          <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-center gap-2">
-            <span className="text-xs text-slate-500 mr-2 flex items-center gap-1">
-              <Layers className="w-3.5 h-3.5" /> Quick Demo Scans:
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                loadSample('/samples/sample_cardiomegaly.png', 'cardiomegaly_sample.png');
-              }}
-              className="text-xs px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
-            >
-              Cardiomegaly Pattern
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                loadSample('/samples/sample_effusion.png', 'effusion_sample.png');
-              }}
-              className="text-xs px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
-            >
-              Pleural Effusion Pattern
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                loadSample('/samples/sample_nodule.png', 'nodule_sample.png');
-              }}
-              className="text-xs px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
-            >
-              Nodule Pattern
-            </button>
+          <div className="pt-4 border-t border-slate-800/80 space-y-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="text-xs text-slate-400 mr-1 flex items-center gap-1 font-medium">
+                <Layers className="w-3.5 h-3.5 text-cyan-400" /> Real NIH ChestX-ray14 Demos:
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  loadSample('/samples/nih_cardiomegaly.png', 'nih_cardiomegaly.png');
+                }}
+                className="text-xs px-2.5 py-1 rounded-full bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/30 transition"
+              >
+                NIH: Cardiomegaly
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  loadSample('/samples/nih_effusion.png', 'nih_effusion.png');
+                }}
+                className="text-xs px-2.5 py-1 rounded-full bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/30 transition"
+              >
+                NIH: Effusion
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  loadSample('/samples/nih_pneumothorax.png', 'nih_pneumothorax.png');
+                }}
+                className="text-xs px-2.5 py-1 rounded-full bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/30 transition"
+              >
+                NIH: Pneumothorax
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  loadSample('/samples/nih_normal.png', 'nih_normal.png');
+                }}
+                className="text-xs px-2.5 py-1 rounded-full bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-500/30 transition"
+              >
+                NIH: No Finding
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="text-[11px] text-slate-500 mr-1">Legacy Synthetic Patterns:</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  loadSample('/samples/sample_cardiomegaly.png', 'cardiomegaly_sample.png');
+                }}
+                className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition"
+              >
+                Synthetic Cardiomegaly
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  loadSample('/samples/sample_effusion.png', 'effusion_sample.png');
+                }}
+                className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition"
+              >
+                Synthetic Effusion
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  loadSample('/samples/sample_nodule.png', 'nodule_sample.png');
+                }}
+                className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition"
+              >
+                Synthetic Nodule
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-500 pt-1">
+              Input-quality checks screen for grayscale, contrast, size, and autoencoder MSE, but cannot reliably reject other-body-part X-rays (hand, knee) or CT slices.
+            </p>
           </div>
         </div>
       ) : (

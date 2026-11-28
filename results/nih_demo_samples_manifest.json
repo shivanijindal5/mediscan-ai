@@ -1,0 +1,22 @@
+{
+  "nih_cardiomegaly.png": {
+    "nih_image_index": "00000272_000.png",
+    "patient_id": 272,
+    "ground_truth": "Cardiomegaly"
+  },
+  "nih_effusion.png": {
+    "nih_image_index": "00000025_000.png",
+    "patient_id": 25,
+    "ground_truth": "Effusion"
+  },
+  "nih_pneumothorax.png": {
+    "nih_image_index": "00000090_009.png",
+    "patient_id": 90,
+    "ground_truth": "Pneumothorax"
+  },
+  "nih_normal.png": {
+    "nih_image_index": "00000014_000.png",
+    "patient_id": 14,
+    "ground_truth": "No Finding"
+  }
+}

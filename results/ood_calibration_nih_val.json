@@ -1,0 +1,56 @@
+{
+  "n_samples": 500,
+  "split": "NIH validation split (random_state=42)",
+  "elapsed_sec": 24.31,
+  "percentiles": {
+    "ae_mse": {
+      "min": 909.16,
+      "median": 3267.09,
+      "p95": 6491.98,
+      "p99": 8525.68,
+      "max": 10052.83
+    },
+    "ae_mae": {
+      "min": 19.3,
+      "median": 39.65,
+      "p95": 54.09,
+      "p99": 57.64,
+      "max": 65.28
+    },
+    "rgb_channel_diff": {
+      "min": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "intensity_mean": {
+      "min": 60.06,
+      "median": 125.12,
+      "p95": 169.89,
+      "p99": 180.27,
+      "max": 184.59
+    },
+    "intensity_std": {
+      "min": 29.67,
+      "median": 59.23,
+      "p95": 72.05,
+      "p99": 76.75,
+      "max": 86.65
+    },
+    "aspect_ratio": {
+      "min": 1.0,
+      "median": 1.0,
+      "p95": 1.0,
+      "p99": 1.0,
+      "max": 1.0
+    },
+    "min_dim": {
+      "min": 224.0,
+      "median": 224.0,
+      "p95": 224.0,
+      "p99": 224.0,
+      "max": 224.0
+    }
+  }
+}

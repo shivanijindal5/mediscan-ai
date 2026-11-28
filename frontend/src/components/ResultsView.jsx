@@ -235,10 +235,15 @@ export default function ResultsView({ result, threshold, onThresholdChange }) {
       </div>
       )}
 
-      {/* Prominent Educational Notice */}
-      <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-400 justify-center">
-        <Info className="w-4 h-4 text-cyan-400 shrink-0" />
-        <span>NOTICE: For educational and research demonstration purposes only. Not certified for medical diagnosis or clinical use.</span>
+      {/* Prominent Educational Notice & Input Gate Limitation */}
+      <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-400 text-center">
+        <div className="flex items-center gap-2 justify-center">
+          <Info className="w-4 h-4 text-cyan-400 shrink-0" />
+          <span>NOTICE: For educational and research demonstration purposes only. Not certified for medical diagnosis or clinical use.</span>
+        </div>
+        {input_quality?.limitations && (
+          <span className="text-[10px] text-slate-500">{input_quality.limitations}</span>
+        )}
       </div>
     </div>
   );

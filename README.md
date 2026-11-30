@@ -142,20 +142,23 @@ pip install -r requirements.txt
 cd frontend && npm install && cd ..
 ```
 
-### 2. Start Backend & Frontend
-Terminal 1 (Backend on `http://localhost:8000`):
+### 2. Start Single-Process App (Recommended)
+Build the frontend once and serve both UI and API from FastAPI:
 ```bash
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+cd frontend && npm run build && cd .. && python backend/main.py
 ```
+Open `http://localhost:8000` in your browser.
 
-Terminal 2 (Frontend on `http://localhost:5173`):
+*(For frontend hot-reload during development, run `python backend/main.py` in Terminal 1 and `cd frontend && npm run dev` in Terminal 2 on `http://localhost:5173`, which proxies `/api` to port `8000`.)*
+
+### 3. Share a Temporary Public Link
+With the single-process server running on port `8000`, start a Cloudflare quick tunnel:
 ```bash
-cd frontend
-npm run dev
+cloudflared tunnel --url http://localhost:8000
 ```
-Open `http://localhost:5173` in your browser.
+For public exposure, you can hide `/docs` and `/redoc` by setting `PUBLIC_MODE=1` before starting `python backend/main.py` (and set `HOST=0.0.0.0` only when binding for containers/LAN). Uploads are capped at 10 MB and CORS is same-origin by default (extend via `CORS_ORIGINS`).
 
-### 3. Four NIH ChestX-ray14 Demo Images (in UI)
+### 4. Four NIH ChestX-ray14 Demo Images (in UI)
 | Demo Button | File (`frontend/public/samples/`) | Ground-Truth | Expected Prototype Output (with `models/thresholds.json`) |
 | :--- | :--- | :--- | :--- |
 | **NIH: Cardiomegaly** | `nih_cardiomegaly.png` | Cardiomegaly | Accepted (`status=ok`); Low confidence — highest: `Cardiomegaly (39.9%)` (below `0.42` cutoff) |
@@ -165,7 +168,7 @@ Open `http://localhost:5173` in your browser.
 
 *(Three legacy synthetic geometric patterns are also kept in `frontend/public/samples/` and flag `status=warning` under the OOD gate.)*
 
-### 4. Run Tests
+### 5. Run Tests
 ```bash
 python test_phase1_audit.py
 python test_phase2_serving.py

@@ -48,7 +48,10 @@ export default function UploadZone({ onImageSelected, onAnalyze, selectedFile, p
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="w-full max-w-4xl mx-auto space-y-3">
+      <div className="px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold text-center">
+        Research prototype. Do not upload real patient images.
+      </div>
       {!previewUrl ? (
         <div
           onDragOver={handleDragOver}

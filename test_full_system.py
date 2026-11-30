@@ -29,11 +29,27 @@ def test_full_system():
 
     # 3. Test FastAPI TestClient E2E
     with TestClient(app) as client:
+        # Root HTML App Check (when frontend/dist is built)
+        root_resp = client.get("/")
+        assert root_resp.status_code == 200, f"GET / failed: {root_resp.status_code}"
+        assert "text/html" in root_resp.headers.get("content-type", "")
+        assert '<div id="root">' in root_resp.text
+        print("[PASS] GET / serves built React HTML app.")
+
         # Health Check
         health = client.get("/api/health").json()
         assert health["status"] == "online"
         assert health["ensemble_ready"] is True
         print("[PASS] FastAPI Healthcheck OK (Ensemble loaded in memory).")
+
+        # Hardening checks: >10MB upload rejected (413) & non-image rejected (400)
+        oversized = b"0" * (10 * 1024 * 1024 + 1)
+        resp_big = client.post("/api/predict", files={"file": ("big.png", oversized, "image/png")})
+        assert resp_big.status_code == 413, f"Expected 413 for >10MB upload, got {resp_big.status_code}"
+
+        resp_txt = client.post("/api/predict", files={"file": ("note.txt", b"hello", "text/plain")})
+        assert resp_txt.status_code == 400, f"Expected 400 for non-image upload, got {resp_txt.status_code}"
+        print("[PASS] Upload hardening checks (>10MB -> 413, non-image -> 400) verified.")
 
         # Test Real Sample Radiograph
         sample_img_path = "frontend/public/samples/sample_cardiomegaly.png"

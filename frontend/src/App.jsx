@@ -8,7 +8,7 @@ import GradCamViewer from './components/GradCamViewer';
 import HistoryDrawer from './components/HistoryDrawer';
 import { AlertCircle, RotateCcw } from 'lucide-react';
 
-const API_BASE = '/api';
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 
 export default function App() {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -34,7 +34,7 @@ export default function App() {
   useEffect(() => {
     const checkHealth = async () => {
       try {
-        const resp = await fetch(`${API_BASE}/health`);
+        const resp = await fetch(`${API_BASE}/api/health`);
         if (resp.ok) {
           const data = await resp.json();
           setIsOnline(Boolean(data.ensemble_ready || data.model_loaded));
@@ -74,8 +74,8 @@ export default function App() {
 
     try {
       const url = useThresholdOverride
-        ? `${API_BASE}/predict?threshold=${threshold}`
-        : `${API_BASE}/predict`;
+        ? `${API_BASE}/api/predict?threshold=${threshold}`
+        : `${API_BASE}/api/predict`;
       const resp = await fetch(url, {
         method: 'POST',
         body: formData,
@@ -119,7 +119,7 @@ export default function App() {
 
     try {
       const resp = await fetch(
-        `${API_BASE}/predict?threshold=${threshold}&target_class=${encodeURIComponent(diseaseLabel)}`,
+        `${API_BASE}/api/predict?threshold=${threshold}&target_class=${encodeURIComponent(diseaseLabel)}`,
         {
           method: 'POST',
           body: formData,

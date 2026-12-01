@@ -211,4 +211,4 @@ Accepts a radiograph file upload and returns `input_quality`, `model_info`, mult
 
 > **IMPORTANT MEDICAL DISCLAIMER**: MediScan AI is an educational and academic engineering research decision-support prototype. It is **not** a certified medical device and must never be used for diagnosis, patient management, or medical decision making. Always consult a qualified licensed radiologist.
 
-
+...

@@ -1,5 +1,6 @@
 import os
 import sys
+import threading
 from contextlib import asynccontextmanager
 from typing import Optional
 from fastapi import FastAPI, File, UploadFile, HTTPException, Query
@@ -23,12 +24,23 @@ FRONTEND_INDEX = os.path.join(FRONTEND_DIST_DIR, "index.html")
 PUBLIC_MODE = os.getenv("PUBLIC_MODE") == "1"
 
 model_service = None
+model_load_error = None
+predict_semaphore = threading.Semaphore(1)
+
+
+def _load_models_bg():
+    global model_service, model_load_error
+    try:
+        model_service = ModelService()
+    except Exception as e:
+        model_load_error = str(e)
+        print(f"[Backend] Background model initialization failed: {e}")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global model_service
-    model_service = ModelService()
+    loader_thread = threading.Thread(target=_load_models_bg, daemon=True)
+    loader_thread.start()
     yield
 
 
@@ -62,9 +74,9 @@ def health_check():
         and model_service.ensemble.models.get("densenet121") is not None
     )
     return {
-        "status": "online",
+        "status": "online" if ensemble_ready else ("error" if model_load_error else "loading"),
         "service": "MediScan AI",
-        "device": model_service.device if model_service else "unknown",
+        "device": model_service.device if model_service else "initializing",
         "ensemble_ready": ensemble_ready,
         "ensemble_weights": model_service.ensemble.weights if model_service else {},
         "model_status": model_service.ensemble.status if model_service else {},
@@ -79,6 +91,9 @@ def predict_image(
     threshold: Optional[float] = Query(None, ge=0.01, le=0.99),
     target_class: Optional[str] = Query(None),
 ):
+    if model_service is None:
+        raise HTTPException(status_code=503, detail="Models are still loading, please try again shortly.")
+
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Uploaded file must be a valid image (PNG/JPEG).")
 
@@ -88,6 +103,9 @@ def predict_image(
 
     if len(contents) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Image file exceeds max limit of 10MB.")
+
+    if not predict_semaphore.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail="Server busy, try again.")
 
     try:
         results = model_service.predict(contents, threshold=threshold, target_class=target_class)
@@ -100,6 +118,8 @@ def predict_image(
             status_code=500,
             content={"error": "Inference failure", "detail": str(e)},
         )
+    finally:
+        predict_semaphore.release()
 
 
 # Serve built React frontend (frontend/dist) if present; otherwise keep API-only mode
@@ -129,4 +149,4 @@ if __name__ == "__main__":
     import uvicorn
     port = int(os.getenv("PORT", "8000"))
     host = "0.0.0.0" if os.getenv("HOST") == "0.0.0.0" else "127.0.0.1"
-    uvicorn.run(app, host=host, port=port, reload=False)
+    uvicorn.run(app, host=host, port=port, reload=False, workers=1)

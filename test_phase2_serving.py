@@ -1,4 +1,5 @@
 import os
+import time
 import unittest
 from fastapi.testclient import TestClient
 
@@ -13,6 +14,10 @@ class TestPhase2ServingFixes(unittest.TestCase):
         self.assertGreaterEqual(len(sample_files), 3)
 
         with TestClient(app) as client:
+            for _ in range(60):
+                if client.get("/api/health").json().get("ensemble_ready"):
+                    break
+                time.sleep(0.5)
             for fname in sample_files:
                 fpath = os.path.join(non_chest_dir, fname)
                 with open(fpath, "rb") as f:
@@ -37,6 +42,10 @@ class TestPhase2ServingFixes(unittest.TestCase):
         self.assertGreaterEqual(len(sample_files), 1)
 
         with TestClient(app) as client:
+            for _ in range(60):
+                if client.get("/api/health").json().get("ensemble_ready"):
+                    break
+                time.sleep(0.5)
             for fname in sample_files:
                 fpath = os.path.join(cxr_dir, fname)
                 with open(fpath, "rb") as f:

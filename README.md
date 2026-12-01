@@ -158,6 +158,16 @@ cloudflared tunnel --url http://localhost:8000
 ```
 For public exposure, you can hide `/docs` and `/redoc` by setting `PUBLIC_MODE=1` before starting `python backend/main.py` (and set `HOST=0.0.0.0` only when binding for containers/LAN). Uploads are capped at 10 MB and CORS is same-origin by default (extend via `CORS_ORIGINS`).
 
+### Deploy to Render (Single-Container Docker)
+1. Push the `deploy` branch to GitHub (`git push -u origin deploy`).
+2. In the [Render Dashboard](https://dashboard.render.com/), click **New +** → **Web Service** and connect `shivanijindal5/mediscan-ai` (branch: `deploy`).
+3. Configure the service:
+   - **Language / Runtime:** `Docker` (uses `./Dockerfile`)
+   - **Instance Type:** **Standard (2 GB RAM, 1 CPU)** — *required because loading DenseNet-121 + ResNet-50 + ResNetAE uses ~822–995 MB RSS; 512 MB Free/Starter plans will run out of memory.*
+   - **Health Check Path:** `/api/health`
+   - **Environment Variables:** `PUBLIC_MODE=1`, `HOST=0.0.0.0` (Render sets `PORT` automatically).
+4. Once live, open `https://<your-service>.onrender.com/`, verify `GET /api/health` returns `"ensemble_ready": true`, and confirm `/docs` returns `404`.
+
 ### 4. Four NIH ChestX-ray14 Demo Images (in UI)
 | Demo Button | File (`frontend/public/samples/`) | Ground-Truth | Expected Prototype Output (with `models/thresholds.json`) |
 | :--- | :--- | :--- | :--- |

@@ -25,7 +25,7 @@ export default function AnalysisLoading() {
         <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
         <div>
           <h3 className="text-base font-semibold text-white">Running Research Prototype Analysis</h3>
-          <p className="text-xs text-slate-400">Processing on PyTorch DenseNet-121 Architecture</p>
+          <p className="text-xs text-slate-400">Analysis on a CPU server can take 10-30 seconds</p>
         </div>
       </div>
 

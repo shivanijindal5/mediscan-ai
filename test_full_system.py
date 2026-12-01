@@ -1,5 +1,6 @@
 ﻿import io
 import os
+import time
 import torch
 import numpy as np
 from PIL import Image
@@ -36,8 +37,13 @@ def test_full_system():
         assert '<div id="root">' in root_resp.text
         print("[PASS] GET / serves built React HTML app.")
 
-        # Health Check
-        health = client.get("/api/health").json()
+        # Wait for background model loading via /api/health
+        health = {}
+        for _ in range(60):
+            health = client.get("/api/health").json()
+            if health.get("ensemble_ready"):
+                break
+            time.sleep(0.5)
         assert health["status"] == "online"
         assert health["ensemble_ready"] is True
         print("[PASS] FastAPI Healthcheck OK (Ensemble loaded in memory).")

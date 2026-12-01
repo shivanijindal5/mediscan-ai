@@ -45,6 +45,8 @@ def sync_cuda_if_needed():
 class ModelService:
     def __init__(self):
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        if self.device == "cpu":
+            torch.set_num_threads(os.cpu_count() or 1)
         self.classes = TARGET_PATHOLOGIES
 
         print(f"[ModelService] Initializing models once at startup on device: {self.device}")

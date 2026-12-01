@@ -210,3 +210,5 @@ Accepts a radiograph file upload and returns `input_quality`, `model_info`, mult
 - **Research prototype only:** Low-prevalence classes (e.g., Pneumonia F1 `0.0840`) remain challenging, and Grad-CAM is an interpretability aid rather than localization ground truth.
 
 > **IMPORTANT MEDICAL DISCLAIMER**: MediScan AI is an educational and academic engineering research decision-support prototype. It is **not** a certified medical device and must never be used for diagnosis, patient management, or medical decision making. Always consult a qualified licensed radiologist.
+
+

@@ -12,3 +12,10 @@ uvicorn>=0.22.0
 python-multipart>=0.0.6
 httpx>=0.24.0
 requests>=2.31.0
+sqlalchemy>=2.0.0
+passlib[bcrypt]>=1.7.4
+bcrypt==4.0.1
+PyJWT>=2.8.0
+python-dotenv>=1.0.0
+slowapi>=0.1.9
+email-validator>=2.0.0

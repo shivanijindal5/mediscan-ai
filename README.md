@@ -136,7 +136,21 @@ mediscan-ai/
 - Python 3.10+
 - Node.js 18+ and npm
 
-### 1. Install Dependencies
+### 1. Environment & Dependencies
+Copy `.env.example` to `.env` and set a strong `SECRET_KEY` (the backend fails on startup if `SECRET_KEY` is missing):
+```bash
+cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+Key `.env` variables:
+- `SECRET_KEY` *(required)*: JWT signing secret (no default).
+- `ALGORITHM` *(default: `HS256`)*
+- `ACCESS_TOKEN_EXPIRE_MINUTES` *(default: `30`)*
+- `REFRESH_TOKEN_EXPIRE_DAYS` *(default: `7`)*
+- `DATABASE_URL` *(default: `sqlite:///./backend/mediscan.db`; configurable for PostgreSQL)*
+- `COOKIE_SECURE` *(default: `false`; set `true` behind HTTPS)*
+- `CORS_ORIGINS` *(default: `http://localhost:5173,http://127.0.0.1:5173`)*
+
 ```bash
 pip install -r requirements.txt
 cd frontend && npm install && cd ..
@@ -180,6 +194,7 @@ For public exposure, you can hide `/docs` and `/redoc` by setting `PUBLIC_MODE=1
 
 ### 5. Run Tests
 ```bash
+pytest test_auth.py -v
 python test_phase1_audit.py
 python test_phase2_serving.py
 python test_full_system.py
@@ -188,12 +203,25 @@ python test_ml_pipeline.py
 
 ---
 
-## 8. REST API Endpoints
+## 8. Authentication & REST API Endpoints
+
+### Authentication Flow
+- Passwords are hashed with **bcrypt** (`passlib`). Plaintext passwords are never stored or logged.
+- `POST /api/auth/login` (rate-limited to **5 attempts/min per IP**) returns a short-lived **JWT access token** (held in **React memory only**, not `localStorage`) and sets a **refresh token** in an **`httpOnly`, `SameSite=Lax`** cookie scoped to `/api/auth`.
+- On page reload, the frontend calls `POST /api/auth/refresh` once to restore the session. On `401`, `apiFetch` attempts one refresh and retries before redirecting to `/login`.
+- `POST /api/auth/logout` revokes the refresh token's `jti` in the `revoked_tokens` table and clears the cookie.
+
+### Auth Endpoints
+- `POST /api/auth/register` — Register a `patient` account (validates email & password: min 8 chars, 1 letter, 1 number; blocks self-registration as `doctor` or `admin`).
+- `POST /api/auth/login` — Authenticate and issue access token + `httpOnly` refresh cookie.
+- `POST /api/auth/refresh` — Rotate refresh token and issue a new access token.
+- `POST /api/auth/logout` — Revoke refresh token and clear cookie.
+- `GET /api/auth/me` — Return current authenticated user (`Authorization: Bearer <token>`).
 
 ### `GET /api/health`
 Checks backend readiness, active hardware device (CPU/CUDA), and ensemble status.
 
-### `POST /api/predict`
+### `POST /api/predict` *(Protected — requires `Authorization: Bearer <token>`)*
 Accepts a radiograph file upload and returns `input_quality`, `model_info`, multi-label probabilities, and Grad-CAM visualization.
 
 **Query Parameters:**

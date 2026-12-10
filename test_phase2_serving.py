@@ -1,9 +1,7 @@
 import os
 import time
 import unittest
-from fastapi.testclient import TestClient
-
-from backend.main import app
+from conftest import temporary_test_client, register_and_login
 from ml.ensemble import ModelEnsemble
 
 
@@ -13,7 +11,8 @@ class TestPhase2ServingFixes(unittest.TestCase):
         sample_files = sorted(os.listdir(non_chest_dir))
         self.assertGreaterEqual(len(sample_files), 3)
 
-        with TestClient(app) as client:
+        with temporary_test_client() as client:
+            headers = register_and_login(client)
             for _ in range(60):
                 if client.get("/api/health").json().get("ensemble_ready"):
                     break
@@ -23,6 +22,7 @@ class TestPhase2ServingFixes(unittest.TestCase):
                 with open(fpath, "rb") as f:
                     resp = client.post(
                         "/api/predict",
+                        headers=headers,
                         files={"file": (fname, f.read(), "image/png")},
                     )
                 self.assertEqual(resp.status_code, 200, f"Unexpected status for {fname}: {resp.text}")
@@ -41,7 +41,8 @@ class TestPhase2ServingFixes(unittest.TestCase):
         sample_files = sorted(os.listdir(cxr_dir))
         self.assertGreaterEqual(len(sample_files), 1)
 
-        with TestClient(app) as client:
+        with temporary_test_client() as client:
+            headers = register_and_login(client)
             for _ in range(60):
                 if client.get("/api/health").json().get("ensemble_ready"):
                     break
@@ -51,6 +52,7 @@ class TestPhase2ServingFixes(unittest.TestCase):
                 with open(fpath, "rb") as f:
                     resp = client.post(
                         "/api/predict",
+                        headers=headers,
                         files={"file": (fname, f.read(), "image/png")},
                     )
                 self.assertEqual(resp.status_code, 200, f"Failed on {fname}: {resp.text}")

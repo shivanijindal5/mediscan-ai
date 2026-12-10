@@ -3,10 +3,12 @@ import sys
 import threading
 from contextlib import asynccontextmanager
 from typing import Optional
-from fastapi import FastAPI, File, UploadFile, HTTPException, Query
+from fastapi import Depends, FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 # Ensure project root is in sys.path
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,8 +16,16 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 try:
+    from backend.auth import get_current_user
+    from backend.database import Base, engine
+    from backend.models import User
+    from backend.routes_auth import limiter, router as auth_router
     from backend.service import ModelService, DISCLAIMER_TEXT
 except ImportError:
+    from auth import get_current_user
+    from database import Base, engine
+    from models import User
+    from routes_auth import limiter, router as auth_router
     from service import ModelService, DISCLAIMER_TEXT
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB limit for public hosting
@@ -39,6 +49,7 @@ def _load_models_bg():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
     loader_thread = threading.Thread(target=_load_models_bg, daemon=True)
     loader_thread.start()
     yield
@@ -54,16 +65,22 @@ app = FastAPI(
     openapi_url=None if PUBLIC_MODE else "/openapi.json",
 )
 
-# Same-origin by default; extend via comma-separated CORS_ORIGINS env var
-cors_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
-if cors_origins:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=cors_origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Allow Vite dev origin(s) by default; extend via comma-separated CORS_ORIGINS env var
+default_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
+extra_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+cors_origins = list(dict.fromkeys(default_origins + extra_origins))
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth_router)
 
 
 @app.get("/api/health")
@@ -90,6 +107,7 @@ def predict_image(
     file: UploadFile = File(...),
     threshold: Optional[float] = Query(None, ge=0.01, le=0.99),
     target_class: Optional[str] = Query(None),
+    current_user: User = Depends(get_current_user),
 ):
     if model_service is None:
         raise HTTPException(status_code=503, detail="Models are still loading, please try again shortly.")

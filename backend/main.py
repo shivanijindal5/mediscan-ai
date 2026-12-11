@@ -17,16 +17,23 @@ if ROOT_DIR not in sys.path:
 
 try:
     from backend.auth import get_current_user
-    from backend.database import Base, engine
-    from backend.models import User
+    from backend.database import Base, engine, get_db
+    from backend.models import Scan, User
+    from backend.routes_admin import router as admin_router
     from backend.routes_auth import limiter, router as auth_router
+    from backend.routes_scans import router as scans_router
     from backend.service import ModelService, DISCLAIMER_TEXT
+    from backend.storage import sanitize_filename, save_scan_files
 except ImportError:
     from auth import get_current_user
-    from database import Base, engine
-    from models import User
+    from database import Base, engine, get_db
+    from models import Scan, User
+    from routes_admin import router as admin_router
     from routes_auth import limiter, router as auth_router
+    from routes_scans import router as scans_router
     from service import ModelService, DISCLAIMER_TEXT
+    from storage import sanitize_filename, save_scan_files
+from sqlalchemy.orm import Session
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB limit for public hosting
 FRONTEND_DIST_DIR = os.path.join(ROOT_DIR, "frontend", "dist")
@@ -81,6 +88,8 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(scans_router)
+app.include_router(admin_router)
 
 
 @app.get("/api/health")
@@ -108,6 +117,7 @@ def predict_image(
     threshold: Optional[float] = Query(None, ge=0.01, le=0.99),
     target_class: Optional[str] = Query(None),
     current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     if model_service is None:
         raise HTTPException(status_code=503, detail="Models are still loading, please try again shortly.")
@@ -127,7 +137,6 @@ def predict_image(
 
     try:
         results = model_service.predict(contents, threshold=threshold, target_class=target_class)
-        return results
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
@@ -138,6 +147,54 @@ def predict_image(
         )
     finally:
         predict_semaphore.release()
+
+    # Save Scan row & files for accepted predictions; never fail prediction on storage error
+    results["scan_id"] = None
+    if results.get("input_quality", {}).get("accepted", True):
+        try:
+            safe_name = sanitize_filename(file.filename)
+            top_findings = [
+                {
+                    "label": p["label"],
+                    "raw_label": p["raw_label"],
+                    "confidence": p["confidence"],
+                    "percentage": p["percentage"],
+                    "risk_level": p["risk_level"],
+                }
+                for p in results.get("predictions", [])
+                if p.get("is_detected")
+            ]
+            scan = Scan(
+                user_id=current_user.id,
+                original_filename=safe_name,
+                image_path="pending",
+                gradcam_path=None,
+                predictions=results.get("predictions", []),
+                top_findings=top_findings,
+                is_low_confidence=bool(results.get("low_confidence", False)),
+                input_quality=results.get("input_quality"),
+                model_version=results.get("model_info", {}).get("ensemble"),
+            )
+            db.add(scan)
+            db.flush()
+
+            img_rel, gradcam_rel = save_scan_files(
+                user_id=current_user.id,
+                scan_id=scan.id,
+                image_bytes=contents,
+                original_filename=safe_name,
+                gradcam_b64=results.get("gradcam_image"),
+            )
+            scan.image_path = img_rel
+            scan.gradcam_path = gradcam_rel
+            db.commit()
+            db.refresh(scan)
+            results["scan_id"] = scan.id
+        except Exception as save_err:
+            db.rollback()
+            print(f"[Warning] Failed to persist scan history: {save_err}")
+
+    return results
 
 
 # Serve built React frontend (frontend/dist) if present; otherwise keep API-only mode

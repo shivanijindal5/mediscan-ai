@@ -195,7 +195,7 @@ For public exposure, you can hide `/docs` and `/redoc` by setting `PUBLIC_MODE=1
 
 ### 5. Run Tests
 ```bash
-pytest test_auth.py test_scans.py -v
+pytest test_auth.py test_scans.py test_reports.py -v
 python test_phase1_audit.py
 python test_phase2_serving.py
 python test_full_system.py
@@ -237,6 +237,7 @@ Accepts a radiograph file upload, saves the scan + Grad-CAM for the authenticate
 - `GET /api/scans/stats` — Summary counts (`total_scans`, `scans_last_7_days`, `finding_counts`, `most_common_finding`, `low_confidence_count`).
 - `GET /api/scans/{id}` — Full scan details (returns `404` for scans owned by other users).
 - `GET /api/scans/{id}/image` & `GET /api/scans/{id}/gradcam` — Auth-protected image streaming with path-traversal checks.
+- `GET /api/scans/{id}/report` — Generates and downloads an A4 PDF report (`reportlab`, rate-limited 10/min) containing scan metadata, side-by-side radiograph and Grad-CAM heatmap, findings summary, full 14-class probability table, input quality/OOD summary, model limitations, user notes, and medical disclaimer.
 - `PATCH /api/scans/{id}` — Update scan `notes`.
 - `DELETE /api/scans/{id}` — Delete scan DB row and files on disk.
 - `PATCH /api/admin/users/{id}/role` — Admin-only endpoint to update a user's role (`patient`, `doctor`, `admin`).

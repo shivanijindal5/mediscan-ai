@@ -2,7 +2,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 from backend.auth import get_current_user
 from backend.database import get_db
 from backend.models import Scan, User
+from backend.reports import build_scan_report
+from backend.routes_auth import limiter
 from backend.storage import delete_scan_files, resolve_scan_file
 
 router = APIRouter(prefix="/api/scans", tags=["scans"])
@@ -175,6 +177,29 @@ def get_scan_gradcam(
     if not os.path.isfile(abs_path):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Grad-CAM file not found.")
     return FileResponse(abs_path, media_type="image/jpeg")
+
+
+@router.get("/{scan_id}/report")
+@limiter.limit("10/minute")
+def get_scan_report(
+    request: Request,
+    scan_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    scan = _get_owned_scan(db, scan_id, current_user)
+    pdf_bytes = build_scan_report(scan, current_user)
+    date_str = (
+        scan.created_at.strftime("%Y%m%d")
+        if scan.created_at
+        else datetime.now(timezone.utc).strftime("%Y%m%d")
+    )
+    filename = f"mediscan_report_{scan.id}_{date_str}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.patch("/{scan_id}")

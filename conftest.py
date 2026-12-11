@@ -17,10 +17,15 @@ from backend.routes_auth import limiter  # noqa: E402
 
 @contextmanager
 def temporary_test_client():
-    """Yields a FastAPI TestClient wired to an isolated temporary SQLite database."""
+    """Yields a FastAPI TestClient wired to an isolated temporary SQLite DB and STORAGE_DIR."""
     limiter.reset()
     tmpdir = tempfile.TemporaryDirectory()
     db_path = os.path.join(tmpdir.name, "test_mediscan.db")
+    storage_dir = os.path.join(tmpdir.name, "storage")
+    os.makedirs(storage_dir, exist_ok=True)
+    prev_storage = os.environ.get("STORAGE_DIR")
+    os.environ["STORAGE_DIR"] = storage_dir
+
     test_engine = create_engine(f"sqlite:///{db_path}", connect_args={"check_same_thread": False})
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
     Base.metadata.create_all(bind=test_engine)
@@ -35,10 +40,16 @@ def temporary_test_client():
     app.dependency_overrides[get_db] = _override_get_db
     try:
         with TestClient(app) as client:
+            client._testing_session_local = TestingSessionLocal
+            client._testing_storage_dir = storage_dir
             yield client
     finally:
         app.dependency_overrides.pop(get_db, None)
         test_engine.dispose()
+        if prev_storage is None:
+            os.environ.pop("STORAGE_DIR", None)
+        else:
+            os.environ["STORAGE_DIR"] = prev_storage
         tmpdir.cleanup()
 
 

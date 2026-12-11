@@ -148,6 +148,7 @@ Key `.env` variables:
 - `ACCESS_TOKEN_EXPIRE_MINUTES` *(default: `30`)*
 - `REFRESH_TOKEN_EXPIRE_DAYS` *(default: `7`)*
 - `DATABASE_URL` *(default: `sqlite:///./backend/mediscan.db`; configurable for PostgreSQL)*
+- `STORAGE_DIR` *(default: `./backend/storage`; stores per-user scans at `scans/<user_id>/<scan_id>/`)*
 - `COOKIE_SECURE` *(default: `false`; set `true` behind HTTPS)*
 - `CORS_ORIGINS` *(default: `http://localhost:5173,http://127.0.0.1:5173`)*
 
@@ -194,12 +195,19 @@ For public exposure, you can hide `/docs` and `/redoc` by setting `PUBLIC_MODE=1
 
 ### 5. Run Tests
 ```bash
-pytest test_auth.py -v
+pytest test_auth.py test_scans.py -v
 python test_phase1_audit.py
 python test_phase2_serving.py
 python test_full_system.py
 python test_ml_pipeline.py
 ```
+
+### Creating an Admin User
+Promote an existing user or create a new admin via CLI (no hard-coded password):
+```bash
+python backend/scripts/create_admin.py --email admin@example.com --password YourStrongPassword1
+```
+*(Note: Database tables are created automatically via SQLAlchemy `Base.metadata.create_all`; future schema changes will require a migration tool such as Alembic.)*
 
 ---
 
@@ -222,7 +230,18 @@ python test_ml_pipeline.py
 Checks backend readiness, active hardware device (CPU/CUDA), and ensemble status.
 
 ### `POST /api/predict` *(Protected — requires `Authorization: Bearer <token>`)*
-Accepts a radiograph file upload and returns `input_quality`, `model_info`, multi-label probabilities, and Grad-CAM visualization.
+Accepts a radiograph file upload, saves the scan + Grad-CAM for the authenticated user under `STORAGE_DIR/scans/<user_id>/<scan_id>/`, and returns `scan_id`, `input_quality`, `model_info`, multi-label probabilities, and Grad-CAM visualization.
+
+### Scan History ("My Reports") & Admin Endpoints
+- `GET /api/scans?limit=&offset=&finding=` — Paginated list of the current user's scans (newest first).
+- `GET /api/scans/stats` — Summary counts (`total_scans`, `scans_last_7_days`, `finding_counts`, `most_common_finding`, `low_confidence_count`).
+- `GET /api/scans/{id}` — Full scan details (returns `404` for scans owned by other users).
+- `GET /api/scans/{id}/image` & `GET /api/scans/{id}/gradcam` — Auth-protected image streaming with path-traversal checks.
+- `PATCH /api/scans/{id}` — Update scan `notes`.
+- `DELETE /api/scans/{id}` — Delete scan DB row and files on disk.
+- `PATCH /api/admin/users/{id}/role` — Admin-only endpoint to update a user's role (`patient`, `doctor`, `admin`).
+
+> **Privacy Note:** Uploaded radiographs and Grad-CAM heatmaps are stored privately per user under `STORAGE_DIR`, are not shared across users, and can be permanently deleted from **My Reports**.
 
 **Query Parameters:**
 - `threshold` *(float, optional)*: Optional UI slider override; when omitted, uses per-class thresholds from `models/thresholds.json`.

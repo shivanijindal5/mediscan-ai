@@ -75,6 +75,7 @@ def test_full_system():
         assert "top_prediction" in data
         assert "predictions" in data
         assert "gradcam_image" in data
+        assert "scan_id" in data
         assert data["gradcam_image"].startswith("data:image/jpeg;base64,")
         assert len(data["predictions"]) == 14
 

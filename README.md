@@ -195,7 +195,7 @@ For public exposure, you can hide `/docs` and `/redoc` by setting `PUBLIC_MODE=1
 
 ### 5. Run Tests
 ```bash
-pytest test_auth.py test_scans.py test_reports.py -v
+pytest test_auth.py test_scans.py test_reports.py test_doctor_review.py -v
 python test_phase1_audit.py
 python test_phase2_serving.py
 python test_full_system.py
@@ -240,9 +240,35 @@ Accepts a radiograph file upload, saves the scan + Grad-CAM for the authenticate
 - `GET /api/scans/{id}/report` — Generates and downloads an A4 PDF report (`reportlab`, rate-limited 10/min) containing scan metadata, side-by-side radiograph and Grad-CAM heatmap, findings summary, full 14-class probability table, input quality/OOD summary, model limitations, user notes, and medical disclaimer.
 - `PATCH /api/scans/{id}` — Update scan `notes`.
 - `DELETE /api/scans/{id}` — Delete scan DB row and files on disk.
+- `GET /api/admin/users` — Admin-only endpoint to list registered users.
 - `PATCH /api/admin/users/{id}/role` — Admin-only endpoint to update a user's role (`patient`, `doctor`, `admin`).
 
-> **Privacy Note:** Uploaded radiographs and Grad-CAM heatmaps are stored privately per user under `STORAGE_DIR`, are not shared across users, and can be permanently deleted from **My Reports**.
+### Doctor Sharing, Reviews & Access Log
+New database tables added via `Base.metadata.create_all`: `scan_shares`, `scan_reviews`, and `access_logs`.
+
+- `GET /api/doctors?query=` — Search active doctors by name or exact email (minimum 3 characters; returns `id`, `full_name`, and `masked_email` only).
+- `POST /api/scans/{id}/shares` — Owner shares a scan with an active doctor (`{doctor_id}`); reactivates a previously revoked share without duplicating rows.
+- `GET /api/scans/{id}/shares` — Owner lists active shares for a scan.
+- `DELETE /api/scans/{id}/shares/{doctor_id}` — Owner revokes a doctor's share immediately.
+- `GET /api/scans/{id}/reviews` — Owner views all doctor reviews submitted on their scan (preserved even after revocation).
+- `GET /api/scans/{id}/access-log` — Owner views the audit log (`share`, `revoke`, `view`, `review`) with actor name, role, and timestamp.
+- `GET /api/doctor/stats` — Doctor-only summary (`total_shared`, `reviewed_count`, `pending_count`).
+- `GET /api/doctor/shared-scans?limit=&offset=&reviewed=` — Doctor-only list of scans with an active share to the current doctor (exposes patient `full_name` only; omits patient `email` and `notes`).
+- `GET /api/doctor/shared-scans/{scan_id}` — Doctor-only full scan details (requires an active share, else `404`; records a `view` entry in `access_logs`).
+- `GET /api/doctor/shared-scans/{scan_id}/image` & `/gradcam` — Doctor-only authenticated image streaming (requires an active share, else `404`).
+- `PUT /api/doctor/shared-scans/{scan_id}/review` — Doctor-only create/update review (`overall_assessment`: `agree` | `partially_agree` | `disagree`, per-finding `verdict`: `confirmed` | `rejected` | `uncertain`, `comment` up to 2000 chars; records `review` in `access_logs`).
+
+### Role Permissions Matrix
+| Capability | Patient | Doctor | Admin |
+| :--- | :---: | :---: | :---: |
+| Upload & analyze own scans (`/api/predict`) | Yes | Yes | Yes |
+| View, edit notes, download PDF, delete own scans | Yes | Yes | Yes |
+| Share/revoke own scans & view access log | Yes | Yes | Yes |
+| Access `/api/doctor/*` & submit clinical reviews | No (`403`) | Active shares only | No (`403`) |
+| View another user's private scan content | No (`404`) | Active shares only (`404` otherwise) | No (`404`) |
+| Manage user roles (`/api/admin/users*`) | No (`403`) | No (`403`) | Yes |
+
+> **Privacy Note:** Uploaded radiographs and Grad-CAM heatmaps are stored privately per user under `STORAGE_DIR` and can be permanently deleted from **My Reports**. Scans are only visible to doctors explicitly granted an active share by the scan owner; revoking a share immediately removes the doctor's access (`404`) to scan details and image files, while any clinical review already submitted remains visible to the patient. Patient emails and private notes are never exposed to doctors, and every `share`, `revoke`, `view`, and `review` action is recorded in the scan's **Access Log**.
 
 **Query Parameters:**
 - `threshold` *(float, optional)*: Optional UI slider override; when omitted, uses per-class thresholds from `models/thresholds.json`.

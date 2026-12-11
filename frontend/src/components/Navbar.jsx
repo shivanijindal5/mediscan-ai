@@ -1,11 +1,35 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, History, Cpu, LogOut, User, FileText } from 'lucide-react';
+import { Activity, History, Cpu, LogOut, User, FileText, Stethoscope, Shield } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../api/client';
 
 export default function Navbar({ onToggleHistory, historyCount = 0, isOnline, showHistoryButton = true }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [pendingCount, setPendingCount] = useState(0);
+
+  useEffect(() => {
+    if (!user || user.role !== 'doctor') {
+      setPendingCount(0);
+      return;
+    }
+    let active = true;
+    (async () => {
+      try {
+        const resp = await apiFetch('/api/doctor/stats');
+        if (resp.ok && active) {
+          const data = await resp.json();
+          setPendingCount(data.pending_count || 0);
+        }
+      } catch {
+        // ignore
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const handleLogout = async () => {
     await logout();
@@ -46,6 +70,31 @@ export default function Navbar({ onToggleHistory, historyCount = 0, isOnline, sh
                 <FileText className="w-3.5 h-3.5 text-cyan-400" />
                 <span>My Reports</span>
               </Link>
+
+              {user.role === 'doctor' && (
+                <Link
+                  to="/doctor"
+                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 transition text-xs font-medium"
+                >
+                  <Stethoscope className="w-3.5 h-3.5" />
+                  <span>Doctor Dashboard</span>
+                  {pendingCount > 0 && (
+                    <span className="bg-amber-400 text-slate-950 px-1.5 py-0.2 rounded-full text-[10px] font-bold">
+                      {pendingCount}
+                    </span>
+                  )}
+                </Link>
+              )}
+
+              {user.role === 'admin' && (
+                <Link
+                  to="/admin/users"
+                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white transition text-xs font-medium"
+                >
+                  <Shield className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Admin Users</span>
+                </Link>
+              )}
 
               <div className="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700 text-xs">
                 <User className="w-3.5 h-3.5 text-cyan-400" />

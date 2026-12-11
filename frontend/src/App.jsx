@@ -7,6 +7,9 @@ import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import HistoryPage from './pages/HistoryPage';
 import ScanDetailPage from './pages/ScanDetailPage';
+import DoctorDashboardPage from './pages/DoctorDashboardPage';
+import DoctorReviewPage from './pages/DoctorReviewPage';
+import AdminUsersPage from './pages/AdminUsersPage';
 
 export default function App() {
   return (
@@ -36,6 +39,30 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ScanDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/doctor"
+            element={
+              <ProtectedRoute allowedRoles={['doctor']}>
+                <DoctorDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/doctor/scans/:id"
+            element={
+              <ProtectedRoute allowedRoles={['doctor']}>
+                <DoctorReviewPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminUsersPage />
               </ProtectedRoute>
             }
           />

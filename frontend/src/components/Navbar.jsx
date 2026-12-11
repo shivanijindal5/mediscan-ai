@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, History, Cpu, LogOut, User } from 'lucide-react';
+import { Activity, History, Cpu, LogOut, User, FileText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar({ onToggleHistory, historyCount = 0, isOnline, showHistoryButton = true }) {
@@ -39,6 +39,14 @@ export default function Navbar({ onToggleHistory, historyCount = 0, isOnline, sh
 
           {user ? (
             <>
+              <Link
+                to="/history"
+                className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white transition text-xs font-medium"
+              >
+                <FileText className="w-3.5 h-3.5 text-cyan-400" />
+                <span>My Reports</span>
+              </Link>
+
               <div className="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700 text-xs">
                 <User className="w-3.5 h-3.5 text-cyan-400" />
                 <span className="text-slate-200 font-medium">{user.full_name}</span>

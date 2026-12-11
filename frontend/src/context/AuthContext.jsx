@@ -12,6 +12,11 @@ export function AuthProvider({ children }) {
     setAccessToken(null);
     setTokenState(null);
     setUser(null);
+    try {
+      localStorage.removeItem('mediscan_history');
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   useEffect(() => {

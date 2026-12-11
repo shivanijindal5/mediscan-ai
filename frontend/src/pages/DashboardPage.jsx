@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Disclaimer from '../components/Disclaimer';
 import UploadZone from '../components/UploadZone';
@@ -6,7 +7,7 @@ import AnalysisLoading from '../components/AnalysisLoading';
 import ResultsView from '../components/ResultsView';
 import GradCamViewer from '../components/GradCamViewer';
 import HistoryDrawer from '../components/HistoryDrawer';
-import { AlertCircle, RotateCcw } from 'lucide-react';
+import { AlertCircle, RotateCcw, CheckCircle } from 'lucide-react';
 import { apiFetch } from '../api/client';
 
 export default function DashboardPage() {
@@ -20,14 +21,16 @@ export default function DashboardPage() {
   const [isOnline, setIsOnline] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [history, setHistory] = useState(() => {
+  const [historyRefresh, setHistoryRefresh] = useState(0);
+
+  // Clear any legacy localStorage scan history
+  useEffect(() => {
     try {
-      const saved = localStorage.getItem('mediscan_history');
-      return saved ? JSON.parse(saved) : [];
+      localStorage.removeItem('mediscan_history');
     } catch {
-      return [];
+      // ignore
     }
-  });
+  }, []);
 
   // Check Backend Health
   useEffect(() => {
@@ -87,21 +90,7 @@ export default function DashboardPage() {
 
       const data = await resp.json();
       setAnalysisResult(data);
-
-      // Save to History (kept in localStorage for this phase)
-      const newHistoryItem = {
-        id: Date.now().toString(),
-        timestamp: new Date().toISOString(),
-        fileName: selectedFile.name,
-        topFinding: data.top_prediction.label,
-        topConfidence: data.top_prediction.percentage,
-        result: data,
-        previewUrl: previewUrl,
-      };
-
-      const updatedHistory = [newHistoryItem, ...history.slice(0, 19)];
-      setHistory(updatedHistory);
-      localStorage.setItem('mediscan_history', JSON.stringify(updatedHistory));
+      setHistoryRefresh((c) => c + 1);
     } catch (err) {
       setErrorMsg(err.message || 'Unable to communicate with the MediScan AI backend.');
     } finally {
@@ -140,22 +129,11 @@ export default function DashboardPage() {
     }
   };
 
-  const handleSelectHistoryItem = (item) => {
-    setAnalysisResult(item.result);
-    setPreviewUrl(item.previewUrl || '/samples/sample_cardiomegaly.png');
-    setSelectedFile({ name: item.fileName, size: 250000 });
-  };
-
-  const handleClearHistory = () => {
-    setHistory([]);
-    localStorage.removeItem('mediscan_history');
-  };
-
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
       <Navbar
         onToggleHistory={() => setHistoryOpen(!historyOpen)}
-        historyCount={history.length}
+        historyCount={0}
         isOnline={isOnline}
       />
 
@@ -206,10 +184,21 @@ export default function DashboardPage() {
         {/* Results & Grad-CAM Section */}
         {analysisResult && !isAnalyzing && (
           <div className="space-y-8 max-w-4xl mx-auto">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-white tracking-tight">
-                Model Output &amp; Attention Mapping (Research Prototype)
-              </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <h2 className="text-xl font-bold text-white tracking-tight">
+                  Model Output &amp; Attention Mapping (Research Prototype)
+                </h2>
+                {analysisResult.scan_id && (
+                  <Link
+                    to={`/history/${analysisResult.scan_id}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 transition"
+                  >
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    <span>Saved to My Reports</span>
+                  </Link>
+                )}
+              </div>
               <button
                 onClick={() => {
                   setAnalysisResult(null);
@@ -250,9 +239,7 @@ export default function DashboardPage() {
       <HistoryDrawer
         isOpen={historyOpen}
         onClose={() => setHistoryOpen(false)}
-        history={history}
-        onSelectHistoryItem={handleSelectHistoryItem}
-        onClearHistory={handleClearHistory}
+        refreshTrigger={historyRefresh}
       />
 
       <footer className="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">

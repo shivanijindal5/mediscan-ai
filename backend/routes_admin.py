@@ -14,6 +14,15 @@ class RoleUpdateRequest(BaseModel):
     role: UserRole
 
 
+@router.get("/users")
+def list_users(
+    _admin: User = Depends(require_role(UserRole.admin)),
+    db: Session = Depends(get_db),
+):
+    users = db.query(User).order_by(User.id.asc()).all()
+    return {"users": [UserOut.from_user(u) for u in users]}
+
+
 @router.patch("/users/{user_id}/role")
 def update_user_role(
     user_id: int,

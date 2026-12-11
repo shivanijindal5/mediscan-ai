@@ -9,9 +9,20 @@ from sqlalchemy.orm import Session
 
 from backend.auth import get_current_user
 from backend.database import get_db
-from backend.models import Scan, User
+from backend.models import (
+    AccessAction,
+    AccessLog,
+    OverallAssessment,
+    Scan,
+    ScanReview,
+    ScanShare,
+    ShareStatus,
+    User,
+    UserRole,
+)
 from backend.reports import build_scan_report
 from backend.routes_auth import limiter
+from backend.routes_doctor import mask_email
 from backend.storage import delete_scan_files, resolve_scan_file
 
 router = APIRouter(prefix="/api/scans", tags=["scans"])
@@ -21,9 +32,12 @@ class ScanNotesUpdate(BaseModel):
     notes: Optional[str] = None
 
 
+class ShareCreateRequest(BaseModel):
+    doctor_id: int
+
+
 def _get_owned_scan(db: Session, scan_id: int, current_user: User) -> Scan:
     """Return scan only if owned by current_user; return 404 otherwise to prevent ID probing."""
-    # TODO: Doctor-patient scan sharing will be added in a later phase (doctors/patients currently see only own scans).
     scan = db.query(Scan).filter(Scan.id == scan_id, Scan.user_id == current_user.id).first()
     if scan is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scan not found.")
@@ -103,7 +117,6 @@ def list_scans(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # TODO: Doctor-patient scan sharing will be added in a later phase.
     query = (
         db.query(Scan)
         .filter(Scan.user_id == current_user.id)
@@ -228,3 +241,181 @@ def delete_scan(
     db.commit()
     delete_scan_files(user_id, scan_id)
     return {"detail": "Scan deleted.", "id": scan_id}
+
+
+@router.post("/{scan_id}/shares", status_code=status.HTTP_201_CREATED)
+def share_scan_with_doctor(
+    scan_id: int,
+    payload: ShareCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    scan = _get_owned_scan(db, scan_id, current_user)
+    if payload.doctor_id == current_user.id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot share a scan with yourself.")
+
+    doctor = db.query(User).filter(User.id == payload.doctor_id).first()
+    if doctor is None or not doctor.is_active or doctor.role != UserRole.doctor:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Target user must be an active doctor.",
+        )
+
+    share = (
+        db.query(ScanShare)
+        .filter(ScanShare.scan_id == scan.id, ScanShare.doctor_id == doctor.id)
+        .first()
+    )
+    now = datetime.now(timezone.utc)
+    if share is None:
+        share = ScanShare(
+            scan_id=scan.id,
+            patient_id=current_user.id,
+            doctor_id=doctor.id,
+            status=ShareStatus.active,
+            created_at=now,
+        )
+        db.add(share)
+    else:
+        share.status = ShareStatus.active
+        share.revoked_at = None
+        share.created_at = now
+
+    db.add(AccessLog(scan_id=scan.id, actor_id=current_user.id, action=AccessAction.share))
+    db.commit()
+    db.refresh(share)
+    return {
+        "share": {
+            "id": share.id,
+            "scan_id": share.scan_id,
+            "doctor_id": doctor.id,
+            "doctor_name": doctor.full_name,
+            "masked_email": mask_email(doctor.email),
+            "status": share.status.value,
+            "created_at": share.created_at.isoformat() if share.created_at else None,
+        }
+    }
+
+
+@router.get("/{scan_id}/shares")
+def list_scan_shares(
+    scan_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    scan = _get_owned_scan(db, scan_id, current_user)
+    shares = (
+        db.query(ScanShare)
+        .filter(ScanShare.scan_id == scan.id, ScanShare.status == ShareStatus.active)
+        .order_by(ScanShare.created_at.desc())
+        .all()
+    )
+    return {
+        "shares": [
+            {
+                "id": sh.id,
+                "scan_id": sh.scan_id,
+                "doctor_id": sh.doctor_id,
+                "doctor_name": sh.doctor.full_name if sh.doctor else "Doctor",
+                "masked_email": mask_email(sh.doctor.email) if sh.doctor else "***",
+                "status": sh.status.value,
+                "created_at": sh.created_at.isoformat() if sh.created_at else None,
+            }
+            for sh in shares
+        ]
+    }
+
+
+@router.delete("/{scan_id}/shares/{doctor_id}")
+def revoke_scan_share(
+    scan_id: int,
+    doctor_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    scan = _get_owned_scan(db, scan_id, current_user)
+    share = (
+        db.query(ScanShare)
+        .filter(
+            ScanShare.scan_id == scan.id,
+            ScanShare.doctor_id == doctor_id,
+            ScanShare.status == ShareStatus.active,
+        )
+        .first()
+    )
+    if share is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Active share not found.")
+
+    share.status = ShareStatus.revoked
+    share.revoked_at = datetime.now(timezone.utc)
+    db.add(AccessLog(scan_id=scan.id, actor_id=current_user.id, action=AccessAction.revoke))
+    db.commit()
+    return {"detail": "Share revoked.", "scan_id": scan.id, "doctor_id": doctor_id}
+
+
+@router.get("/{scan_id}/reviews")
+def list_scan_reviews(
+    scan_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    scan = _get_owned_scan(db, scan_id, current_user)
+    reviews = (
+        db.query(ScanReview)
+        .filter(ScanReview.scan_id == scan.id)
+        .order_by(ScanReview.updated_at.desc())
+        .all()
+    )
+    return {
+        "reviews": [
+            {
+                "id": r.id,
+                "scan_id": r.scan_id,
+                "doctor_id": r.doctor_id,
+                "doctor_name": r.doctor.full_name if r.doctor else "Doctor",
+                "overall_assessment": (
+                    r.overall_assessment.value
+                    if isinstance(r.overall_assessment, OverallAssessment)
+                    else str(r.overall_assessment)
+                ),
+                "comment": r.comment,
+                "finding_reviews": r.finding_reviews or [],
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+                "updated_at": r.updated_at.isoformat() if r.updated_at else None,
+            }
+            for r in reviews
+        ]
+    }
+
+
+@router.get("/{scan_id}/access-log")
+def get_scan_access_log(
+    scan_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    scan = _get_owned_scan(db, scan_id, current_user)
+    logs = (
+        db.query(AccessLog)
+        .filter(AccessLog.scan_id == scan.id)
+        .order_by(AccessLog.created_at.desc(), AccessLog.id.desc())
+        .all()
+    )
+    return {
+        "logs": [
+            {
+                "id": entry.id,
+                "scan_id": entry.scan_id,
+                "actor_id": entry.actor_id,
+                "actor_name": entry.actor.full_name if entry.actor else "User",
+                "actor_role": (
+                    entry.actor.role.value
+                    if entry.actor and isinstance(entry.actor.role, UserRole)
+                    else (str(entry.actor.role) if entry.actor else "unknown")
+                ),
+                "action": entry.action.value if isinstance(entry.action, AccessAction) else str(entry.action),
+                "created_at": entry.created_at.isoformat() if entry.created_at else None,
+            }
+            for entry in logs
+        ]
+    }

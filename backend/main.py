@@ -21,6 +21,7 @@ try:
     from backend.models import Scan, User
     from backend.routes_admin import router as admin_router
     from backend.routes_auth import limiter, router as auth_router
+    from backend.routes_doctor import doctor_router, doctors_search_router
     from backend.routes_scans import router as scans_router
     from backend.service import ModelService, DISCLAIMER_TEXT
     from backend.storage import sanitize_filename, save_scan_files
@@ -30,6 +31,7 @@ except ImportError:
     from models import Scan, User
     from routes_admin import router as admin_router
     from routes_auth import limiter, router as auth_router
+    from routes_doctor import doctor_router, doctors_search_router
     from routes_scans import router as scans_router
     from service import ModelService, DISCLAIMER_TEXT
     from storage import sanitize_filename, save_scan_files
@@ -89,6 +91,8 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(scans_router)
+app.include_router(doctors_search_router)
+app.include_router(doctor_router)
 app.include_router(admin_router)
 
 

@@ -77,4 +77,28 @@ export async function apiFetch(path, options = {}, _retried = false) {
   return resp;
 }
 
+export async function downloadScanReport(scanId) {
+  const resp = await apiFetch(`/api/scans/${scanId}/report`);
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err.detail || 'Failed to download PDF report.');
+  }
+  const disposition = resp.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+  const filename = match ? match[1] : `mediscan_report_${scanId}.pdf`;
+
+  const blob = await resp.blob();
+  const url = URL.createObjectURL(blob);
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export { API_BASE };

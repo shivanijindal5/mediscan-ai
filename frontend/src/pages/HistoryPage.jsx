@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Filter, Calendar, Activity, AlertTriangle, ArrowRight, Loader2, Upload } from 'lucide-react';
+import { FileText, Filter, Calendar, Activity, AlertTriangle, ArrowRight, Loader2, Upload, Download } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import AuthImage from '../components/AuthImage';
-import { apiFetch } from '../api/client';
+import { apiFetch, downloadScanReport } from '../api/client';
 
 const FINDINGS_OPTIONS = [
   'Atelectasis', 'Cardiomegaly', 'Effusion', 'Infiltration', 'Mass',
@@ -164,7 +164,21 @@ export default function HistoryPage() {
                         <span className="text-xs font-semibold text-white truncate">
                           {scan.original_filename}
                         </span>
-                        <ArrowRight className="w-4 h-4 text-slate-600 group-hover:text-cyan-400 shrink-0" />
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            title="Download PDF Report"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              downloadScanReport(scan.id).catch(() => {});
+                            }}
+                            className="p-1 rounded-md bg-slate-800 hover:bg-cyan-500/20 text-slate-400 hover:text-cyan-300 border border-slate-700 transition cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </button>
+                          <ArrowRight className="w-4 h-4 text-slate-600 group-hover:text-cyan-400" />
+                        </div>
                       </div>
                       <div className="flex items-center gap-1 text-[11px] text-slate-500 mt-1">
                         <Calendar className="w-3 h-3" />

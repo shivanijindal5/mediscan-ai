@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, Trash2, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Save, Trash2, Loader2, CheckCircle, AlertCircle, Download } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import ResultsView from '../components/ResultsView';
 import GradCamViewer from '../components/GradCamViewer';
-import { apiFetch } from '../api/client';
+import { apiFetch, downloadScanReport } from '../api/client';
 
 export default function ScanDetailPage() {
   const { id } = useParams();
@@ -18,6 +18,8 @@ export default function ScanDetailPage() {
   const [saveMsg, setSaveMsg] = useState('');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -81,6 +83,18 @@ export default function ScanDetailPage() {
       }
     } finally {
       setSavingNotes(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    setDownloadingPdf(true);
+    setPdfError('');
+    try {
+      await downloadScanReport(id);
+    } catch (err) {
+      setPdfError(err.message || 'Failed to download PDF report.');
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -150,15 +164,32 @@ export default function ScanDetailPage() {
           </Link>
 
           {scan && (
-            <button
-              onClick={() => setShowDeleteModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium transition cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Delete Scan</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleDownloadPdf}
+                disabled={downloadingPdf}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 disabled:opacity-50 border border-cyan-500/30 text-cyan-300 text-xs font-semibold transition cursor-pointer"
+              >
+                {downloadingPdf ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                <span>{downloadingPdf ? 'Generating PDF...' : 'Download PDF Report'}</span>
+              </button>
+              <button
+                onClick={() => setShowDeleteModal(true)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium transition cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete Scan</span>
+              </button>
+            </div>
           )}
         </div>
+
+        {pdfError && (
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{pdfError}</span>
+          </div>
+        )}
 
         {loading ? (
           <div className="flex items-center justify-center py-20 text-slate-400 text-sm gap-2">

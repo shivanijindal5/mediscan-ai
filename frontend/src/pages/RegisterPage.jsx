@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, User, AlertCircle, Loader2, Activity } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 
 export default function RegisterPage() {
-  const { register, login } = useAuth();
+  const { user, loading, register, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || location.state?.from || '/dashboard';
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -14,6 +16,21 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-200 flex items-center justify-center">
+        <div className="flex items-center space-x-3 text-sm">
+          <Loader2 className="w-5 h-5 text-cyan-400 animate-spin" />
+          <span>Verifying session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (user) {
+    return <Navigate to={from} replace />;
+  }
 
   const validateForm = () => {
     if (fullName.trim().length < 2) {
@@ -41,7 +58,7 @@ export default function RegisterPage() {
     try {
       await register(fullName.trim(), email.trim(), password);
       await login(email.trim(), password);
-      navigate('/dashboard', { replace: true });
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.message || 'Registration failed.');
     } finally {

@@ -99,9 +99,11 @@ export default function Navbar({ onToggleHistory, historyCount = 0, isOnline, sh
               <div className="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700 text-xs">
                 <User className="w-3.5 h-3.5 text-cyan-400" />
                 <span className="text-slate-200 font-medium">{user.full_name}</span>
-                <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 uppercase text-[10px] font-bold">
-                  {user.role}
-                </span>
+                {user.role !== 'patient' && (
+                  <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 uppercase text-[10px] font-bold">
+                    {user.role}
+                  </span>
+                )}
               </div>
 
               {showHistoryButton && onToggleHistory && (

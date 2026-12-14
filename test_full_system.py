@@ -1,5 +1,6 @@
 ﻿import io
 import os
+import time
 import torch
 import numpy as np
 from PIL import Image
@@ -7,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from ml.dataset import DISEASE_CLASSES
 from ml.model import build_model
-from backend.main import app
+from conftest import temporary_test_client, register_and_login
 
 def test_full_system():
     print("==================================================")
@@ -28,7 +29,8 @@ def test_full_system():
     print("[PASS] PyTorch DenseNet-121 forward pass & sigmoid activations verified.")
 
     # 3. Test FastAPI TestClient E2E
-    with TestClient(app) as client:
+    with temporary_test_client() as client:
+        headers = register_and_login(client)
         # Root HTML App Check (when frontend/dist is built)
         root_resp = client.get("/")
         assert root_resp.status_code == 200, f"GET / failed: {root_resp.status_code}"
@@ -36,18 +38,23 @@ def test_full_system():
         assert '<div id="root">' in root_resp.text
         print("[PASS] GET / serves built React HTML app.")
 
-        # Health Check
-        health = client.get("/api/health").json()
+        # Wait for background model loading via /api/health
+        health = {}
+        for _ in range(60):
+            health = client.get("/api/health").json()
+            if health.get("ensemble_ready"):
+                break
+            time.sleep(0.5)
         assert health["status"] == "online"
         assert health["ensemble_ready"] is True
         print("[PASS] FastAPI Healthcheck OK (Ensemble loaded in memory).")
 
         # Hardening checks: >10MB upload rejected (413) & non-image rejected (400)
         oversized = b"0" * (10 * 1024 * 1024 + 1)
-        resp_big = client.post("/api/predict", files={"file": ("big.png", oversized, "image/png")})
+        resp_big = client.post("/api/predict", headers=headers, files={"file": ("big.png", oversized, "image/png")})
         assert resp_big.status_code == 413, f"Expected 413 for >10MB upload, got {resp_big.status_code}"
 
-        resp_txt = client.post("/api/predict", files={"file": ("note.txt", b"hello", "text/plain")})
+        resp_txt = client.post("/api/predict", headers=headers, files={"file": ("note.txt", b"hello", "text/plain")})
         assert resp_txt.status_code == 400, f"Expected 400 for non-image upload, got {resp_txt.status_code}"
         print("[PASS] Upload hardening checks (>10MB -> 413, non-image -> 400) verified.")
 
@@ -58,6 +65,7 @@ def test_full_system():
 
         resp = client.post(
             "/api/predict?threshold=0.30",
+            headers=headers,
             files={"file": ("sample_cardiomegaly.png", img_bytes, "image/png")}
         )
         assert resp.status_code == 200, f"Inference failed: {resp.text}"
@@ -67,6 +75,7 @@ def test_full_system():
         assert "top_prediction" in data
         assert "predictions" in data
         assert "gradcam_image" in data
+        assert "scan_id" in data
         assert data["gradcam_image"].startswith("data:image/jpeg;base64,")
         assert len(data["predictions"]) == 14
 

@@ -9,8 +9,13 @@ models/*.pt
 node_modules/
 dist/
 .env
+*.db
+*.sqlite
+*.sqlite3
+backend/mediscan.db
+backend/storage/
 .DS_Store
 data/raw/
 data/images/
-
-test_run_data/
+.venv/
+backend/.venv/

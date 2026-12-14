@@ -136,7 +136,22 @@ mediscan-ai/
 - Python 3.10+
 - Node.js 18+ and npm
 
-### 1. Install Dependencies
+### 1. Environment & Dependencies
+Copy `.env.example` to `.env` and set a strong `SECRET_KEY` (the backend fails on startup if `SECRET_KEY` is missing):
+```bash
+cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+Key `.env` variables:
+- `SECRET_KEY` *(required)*: JWT signing secret (no default).
+- `ALGORITHM` *(default: `HS256`)*
+- `ACCESS_TOKEN_EXPIRE_MINUTES` *(default: `30`)*
+- `REFRESH_TOKEN_EXPIRE_DAYS` *(default: `7`)*
+- `DATABASE_URL` *(default: `sqlite:///./backend/mediscan.db`; configurable for PostgreSQL)*
+- `STORAGE_DIR` *(default: `./backend/storage`; stores per-user scans at `scans/<user_id>/<scan_id>/`)*
+- `COOKIE_SECURE` *(default: `false`; set `true` behind HTTPS)*
+- `CORS_ORIGINS` *(default: `http://localhost:5173,http://127.0.0.1:5173`)*
+
 ```bash
 pip install -r requirements.txt
 cd frontend && npm install && cd ..
@@ -158,6 +173,16 @@ cloudflared tunnel --url http://localhost:8000
 ```
 For public exposure, you can hide `/docs` and `/redoc` by setting `PUBLIC_MODE=1` before starting `python backend/main.py` (and set `HOST=0.0.0.0` only when binding for containers/LAN). Uploads are capped at 10 MB and CORS is same-origin by default (extend via `CORS_ORIGINS`).
 
+### Deploy to Render (Single-Container Docker)
+1. Push the `deploy` branch to GitHub (`git push -u origin deploy`).
+2. In the [Render Dashboard](https://dashboard.render.com/), click **New +** → **Web Service** and connect `shivanijindal5/mediscan-ai` (branch: `deploy`).
+3. Configure the service:
+   - **Language / Runtime:** `Docker` (uses `./Dockerfile`)
+   - **Instance Type:** **Standard (2 GB RAM, 1 CPU)** — *required because loading DenseNet-121 + ResNet-50 + ResNetAE uses ~822–995 MB RSS; 512 MB Free/Starter plans will run out of memory.*
+   - **Health Check Path:** `/api/health`
+   - **Environment Variables:** `PUBLIC_MODE=1`, `HOST=0.0.0.0` (Render sets `PORT` automatically).
+4. Once live, open `https://<your-service>.onrender.com/`, verify `GET /api/health` returns `"ensemble_ready": true`, and confirm `/docs` returns `404`.
+
 ### 4. Four NIH ChestX-ray14 Demo Images (in UI)
 | Demo Button | File (`frontend/public/samples/`) | Ground-Truth | Expected Prototype Output (with `models/thresholds.json`) |
 | :--- | :--- | :--- | :--- |
@@ -170,21 +195,80 @@ For public exposure, you can hide `/docs` and `/redoc` by setting `PUBLIC_MODE=1
 
 ### 5. Run Tests
 ```bash
+pytest test_auth.py test_scans.py test_reports.py test_doctor_review.py -v
 python test_phase1_audit.py
 python test_phase2_serving.py
 python test_full_system.py
 python test_ml_pipeline.py
 ```
 
+### Creating an Admin User
+Promote an existing user or create a new admin via CLI (no hard-coded password):
+```bash
+python backend/scripts/create_admin.py --email admin@example.com --password YourStrongPassword1
+```
+*(Note: Database tables are created automatically via SQLAlchemy `Base.metadata.create_all`; future schema changes will require a migration tool such as Alembic.)*
+
 ---
 
-## 8. REST API Endpoints
+## 8. Authentication & REST API Endpoints
+
+### Authentication Flow
+- Passwords are hashed with **bcrypt** (`passlib`). Plaintext passwords are never stored or logged.
+- `POST /api/auth/login` (rate-limited to **5 attempts/min per IP**) returns a short-lived **JWT access token** (held in **React memory only**, not `localStorage`) and sets a **refresh token** in an **`httpOnly`, `SameSite=Lax`** cookie scoped to `/api/auth`.
+- On page reload, the frontend calls `POST /api/auth/refresh` once to restore the session. On `401`, `apiFetch` attempts one refresh and retries before redirecting to `/login`.
+- `POST /api/auth/logout` revokes the refresh token's `jti` in the `revoked_tokens` table and clears the cookie.
+
+### Auth Endpoints
+- `POST /api/auth/register` — Register a `patient` account (validates email & password: min 8 chars, 1 letter, 1 number; blocks self-registration as `doctor` or `admin`).
+- `POST /api/auth/login` — Authenticate and issue access token + `httpOnly` refresh cookie.
+- `POST /api/auth/refresh` — Rotate refresh token and issue a new access token.
+- `POST /api/auth/logout` — Revoke refresh token and clear cookie.
+- `GET /api/auth/me` — Return current authenticated user (`Authorization: Bearer <token>`).
 
 ### `GET /api/health`
 Checks backend readiness, active hardware device (CPU/CUDA), and ensemble status.
 
-### `POST /api/predict`
-Accepts a radiograph file upload and returns `input_quality`, `model_info`, multi-label probabilities, and Grad-CAM visualization.
+### `POST /api/predict` *(Protected — requires `Authorization: Bearer <token>`)*
+Accepts a radiograph file upload, saves the scan + Grad-CAM for the authenticated user under `STORAGE_DIR/scans/<user_id>/<scan_id>/`, and returns `scan_id`, `input_quality`, `model_info`, multi-label probabilities, and Grad-CAM visualization.
+
+### Scan History ("My Reports") & Admin Endpoints
+- `GET /api/scans?limit=&offset=&finding=` — Paginated list of the current user's scans (newest first).
+- `GET /api/scans/stats` — Summary counts (`total_scans`, `scans_last_7_days`, `finding_counts`, `most_common_finding`, `low_confidence_count`).
+- `GET /api/scans/{id}` — Full scan details (returns `404` for scans owned by other users).
+- `GET /api/scans/{id}/image` & `GET /api/scans/{id}/gradcam` — Auth-protected image streaming with path-traversal checks.
+- `GET /api/scans/{id}/report` — Generates and downloads an A4 PDF report (`reportlab`, rate-limited 10/min) containing scan metadata, side-by-side radiograph and Grad-CAM heatmap, findings summary, full 14-class probability table, input quality/OOD summary, model limitations, user notes, and medical disclaimer.
+- `PATCH /api/scans/{id}` — Update scan `notes`.
+- `DELETE /api/scans/{id}` — Delete scan DB row and files on disk.
+- `GET /api/admin/users` — Admin-only endpoint to list registered users.
+- `PATCH /api/admin/users/{id}/role` — Admin-only endpoint to update a user's role (`patient`, `doctor`, `admin`).
+
+### Doctor Sharing, Reviews & Access Log
+New database tables added via `Base.metadata.create_all`: `scan_shares`, `scan_reviews`, and `access_logs`.
+
+- `GET /api/doctors?query=` — Search active doctors by name or exact email (minimum 3 characters; returns `id`, `full_name`, and `masked_email` only).
+- `POST /api/scans/{id}/shares` — Owner shares a scan with an active doctor (`{doctor_id}`); reactivates a previously revoked share without duplicating rows.
+- `GET /api/scans/{id}/shares` — Owner lists active shares for a scan.
+- `DELETE /api/scans/{id}/shares/{doctor_id}` — Owner revokes a doctor's share immediately.
+- `GET /api/scans/{id}/reviews` — Owner views all doctor reviews submitted on their scan (preserved even after revocation).
+- `GET /api/scans/{id}/access-log` — Owner views the audit log (`share`, `revoke`, `view`, `review`) with actor name, role, and timestamp.
+- `GET /api/doctor/stats` — Doctor-only summary (`total_shared`, `reviewed_count`, `pending_count`).
+- `GET /api/doctor/shared-scans?limit=&offset=&reviewed=` — Doctor-only list of scans with an active share to the current doctor (exposes patient `full_name` only; omits patient `email` and `notes`).
+- `GET /api/doctor/shared-scans/{scan_id}` — Doctor-only full scan details (requires an active share, else `404`; records a `view` entry in `access_logs`).
+- `GET /api/doctor/shared-scans/{scan_id}/image` & `/gradcam` — Doctor-only authenticated image streaming (requires an active share, else `404`).
+- `PUT /api/doctor/shared-scans/{scan_id}/review` — Doctor-only create/update review (`overall_assessment`: `agree` | `partially_agree` | `disagree`, per-finding `verdict`: `confirmed` | `rejected` | `uncertain`, `comment` up to 2000 chars; records `review` in `access_logs`).
+
+### Role Permissions Matrix
+| Capability | Patient | Doctor | Admin |
+| :--- | :---: | :---: | :---: |
+| Upload & analyze own scans (`/api/predict`) | Yes | Yes | Yes |
+| View, edit notes, download PDF, delete own scans | Yes | Yes | Yes |
+| Share/revoke own scans & view access log | Yes | Yes | Yes |
+| Access `/api/doctor/*` & submit clinical reviews | No (`403`) | Active shares only | No (`403`) |
+| View another user's private scan content | No (`404`) | Active shares only (`404` otherwise) | No (`404`) |
+| Manage user roles (`/api/admin/users*`) | No (`403`) | No (`403`) | Yes |
+
+> **Privacy Note:** Uploaded radiographs and Grad-CAM heatmaps are stored privately per user under `STORAGE_DIR` and can be permanently deleted from **My Reports**. Scans are only visible to doctors explicitly granted an active share by the scan owner; revoking a share immediately removes the doctor's access (`404`) to scan details and image files, while any clinical review already submitted remains visible to the patient. Patient emails and private notes are never exposed to doctors, and every `share`, `revoke`, `view`, and `review` action is recorded in the scan's **Access Log**.
 
 **Query Parameters:**
 - `threshold` *(float, optional)*: Optional UI slider override; when omitted, uses per-class thresholds from `models/thresholds.json`.
@@ -200,3 +284,5 @@ Accepts a radiograph file upload and returns `input_quality`, `model_info`, mult
 - **Research prototype only:** Low-prevalence classes (e.g., Pneumonia F1 `0.0840`) remain challenging, and Grad-CAM is an interpretability aid rather than localization ground truth.
 
 > **IMPORTANT MEDICAL DISCLAIMER**: MediScan AI is an educational and academic engineering research decision-support prototype. It is **not** a certified medical device and must never be used for diagnosis, patient management, or medical decision making. Always consult a qualified licensed radiologist.
+
+...

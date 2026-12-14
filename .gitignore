@@ -17,3 +17,5 @@ backend/storage/
 .DS_Store
 data/raw/
 data/images/
+.venv/
+backend/.venv/
